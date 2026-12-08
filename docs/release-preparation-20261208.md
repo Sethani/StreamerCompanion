@@ -1,6 +1,6 @@
 # Release preparation — December 8, 2026
 
-Status: local source/native/tunnel and packaged desktop validation passed; application ZIP and module candidates assembled. This document does not claim publication. The application candidate is Companion 1.10.1; module packages retain their independent versions. The existing installed setup is unchanged by release preparation.
+Status: PUBLICATION COMPLETE. See [verified publication](release-publication-20261208.md) for official downloads, immutable hashes and actual verification. The sections below retain preparation evidence. The application candidate is Companion 1.10.1; module packages retain their independent versions. The existing installed setup is unchanged by release preparation.
 
 ## Scope
 

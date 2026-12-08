@@ -1,6 +1,6 @@
 # Companion 1.10.1 — modularity and workflow preview
 
-Release candidate prepared December 8, 2026. Publication is not implied by this heading.
+Published December 8, 2026. See [verified publication](release-publication-20261208.md) for official downloads and checksums.
 
 - Module controls evaluate their own requirements. Universal Dock, Phone Deck and advanced chat routing are optional where the feature can operate independently; supported command modules offer Basic Chat.
 - Companion includes shared browser support, per-action readiness and recovery checks, practical guides, and compact normal module summaries with engineering details behind developer mode.

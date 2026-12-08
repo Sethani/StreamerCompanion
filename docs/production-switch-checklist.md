@@ -1,5 +1,7 @@
 # Production switch checklist
 
+December 8 publication is complete: [official release and verification](release-publication-20261208.md). Production adoption remains complete; Starting Soon is a separate known issue. Older no-publication statements below describe their original checkpoint.
+
 Updated December 8, 2026. **Current stage: production switch complete; feature backlog work may continue. Starting Soon is a separate open bug deferred to the next stream setup.**
 
 Goal: adopt one tested Companion bundle with real optional dependencies, preserving settings, native customizations, Phone cards and recovery state. This is the single active checklist. Detailed results belong in [the cohort review](optionality-cohort-review.md); historical checkpoints do not add release work automatically.
