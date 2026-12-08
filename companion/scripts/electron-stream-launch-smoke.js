@@ -19,6 +19,17 @@ async function main(){await app.whenReady();test=await fixture(temporary,Compani
  await run("document.getElementById('launch-form').requestSubmit()");await wait(()=>test.payload().config.durationSeconds===240,'save configuration');
  await wait(()=>run("!document.getElementById('launch').disabled"),'saved ready state');
  const saved=JSON.parse(test.calls.find(c=>c.action.name==='Stream - Configure Launch').args.config);assert.equal(saved.startingSoonScene,'Fixture B');assert.equal(saved.followupAction,'Stream - Announce and Bookkeeping');
+ await run("document.getElementById('countdown').click()");
+ assert.equal(await run("document.getElementById('finished-field').hidden"),true);
+ assert.equal(await run("document.getElementById('duration-label').textContent"),'Music fade window (seconds)');
+ await run("document.getElementById('spotify').click()");
+ assert.equal(await run("document.getElementById('duration-field').hidden"),true);
+ await run("document.getElementById('launch-form').requestSubmit()");await wait(()=>test.payload().config.countdownEnabled===false&&!test.payload().config.spotifyEnabled,'save optional steps');
+ await wait(()=>run("!document.getElementById('launch').disabled"),'optional settings saved');
+ test.publish({...test.payload(),optionalCountdownProtocol:undefined});
+ await wait(()=>run("document.getElementById('countdown').disabled"),'old native actions guard');
+ test.publish({...test.payload(),optionalCountdownProtocol:1});
+ await wait(()=>run("!document.getElementById('countdown').disabled"),'updated native actions');
  const before=test.calls.length;await run("window.confirm=()=>false;document.getElementById('launch').click()");await new Promise(r=>setTimeout(r,100));assert.equal(test.calls.length,before,'Cancelled confirmation must be inert');
  await run("window.confirm=()=>true;document.getElementById('launch').click()");await wait(()=>test.calls.some(c=>c.action.name==='Stream - Launch'),'explicit launch request to synthetic sink');
  await wait(()=>run("document.getElementById('status').textContent==='complete' && document.getElementById('launch').disabled"),'live-state duplicate guard');

@@ -38,6 +38,7 @@ async function main() {
   test.action('Shoutout Clips - Stop', { startedAtMs: first });
   assert.equal(test.payload().clip.visible, true);
   await view("document.getElementById('player').value='twitch';document.getElementById('muted').checked=true;document.getElementById('form').requestSubmit()");
+  await waitFor(()=>test.payload().config.clip.playerMode==='twitch','saved provider applies to next request');await view("document.getElementById('play').click()");
   await waitFor(() => output("document.getElementById('shoutoutclip-frame').getAttribute('src')?.includes('muted=true')"), 'Twitch mute URL');
   const twitch = new URL(await output("document.getElementById('shoutoutclip-frame').src"));
   assert.equal(twitch.hostname, 'clips.twitch.tv'); assert.ok(twitch.searchParams.getAll('parent').includes('127.0.0.1'));

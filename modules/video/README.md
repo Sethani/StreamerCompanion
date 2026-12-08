@@ -1,5 +1,7 @@
 # Video Player
 
+Universal Dock, Universal Overlay and Overlay Visibility are optional. Requires Companion **1.9.0 or newer** and the updated native actions, including **Video - Renderer**. Package installation alone does not update Streamer.bot.
+
 Play saved local videos through the shared overlay, with optional titles, adjustable placement and volume. Use it directly, from a custom trigger, or as the video owner for [Walk Ons](../walk-ons/README.md).
 
 Find Video Player under **Media** in Companion and Universal Dock. Its Streamer.bot actions retain the `Video -` names.
@@ -7,22 +9,22 @@ Find Video Player under **Media** in Companion and Universal Dock. Its Streamer.
 ## What you need
 
 - Companion and Streamer.bot running, with the local Streamer.bot WebSocket connected.
-- Universal Dock, [Universal Overlay](../universal-overlay/README.md) and [Overlay Visibility](../source-modules/README.md), installed with the player through the catalogue.
-- Video and Overlay Visibility actions imported into Streamer.bot.
+- Either the **Direct video display** link from Companion as an OBS Browser Source, or optional [Universal Overlay](../universal-overlay/README.md) with [Overlay Visibility](../source-modules/README.md).
+- All seven Video actions imported and initialized. Overlay Visibility actions are needed only for the aggregate route.
 
 The browser transport currently uses an unauthenticated loopback Streamer.bot WebSocket. Companion serves the editor, overlay and copied files. No separate Video service, personal server or extra OBS video source is required for newly added media. Phone Deck and Walk Ons are optional.
 
 ## First setup
 
-1. Back up Streamer.bot. Install Video Player in Companion and choose **Import into Streamer.bot…**. Paste the copied code into Streamer.bot's **Import → Import String**, review and import all six Video actions. Import Overlay Visibility' actions as well if they are not set up.
-2. On a fresh setup, run **Module Routing - Initialize** and **Video - Initialize** once. Their startup triggers handle later starts. Installing package files alone does not import actions.
+1. Back up Streamer.bot. Install Video Player in Companion and choose **Import into Streamer.bot…**. Paste the copied code into Streamer.bot's **Import → Import String**, review and import all seven Video actions. Import Overlay Visibility actions only for the aggregate route.
+2. On a fresh setup, run **Video - Initialize** once; initialize Module Routing as well if using the aggregate route. Their startup triggers handle later starts. Installing package files alone does not import actions.
 3. Choose **Add media** on Video Player in Companion. Supported files are MP4, WebM, M4V and MOV; the file's codec must also be supported by the OBS browser.
 4. Open **Controls**, press **Refresh media**, label the videos and press **Save settings**. Uncheck availability to stop offering an entry for new selections.
-5. Add the Universal Overlay URL to OBS once, using your canvas dimensions. Reuse an existing shared source rather than adding a second copy.
-6. In Overlay Visibility, allow **Video Player** in **All scenes** or the chosen exact scene names, and save.
+5. Choose one display route: add the Direct video display URL as an OBS Browser Source, or install and reuse Universal Overlay with Overlay Visibility. Open the intended source before sending Play.
+6. For the aggregate route only, in Overlay Visibility allow **Video Player** in **All scenes** or the chosen exact scene names, and save.
 7. Choose a video and optional title under **Preview and save**, then press **Play preview**. Check the title, placement, sound and natural completion; **Stop** hides it.
 
-**Play preview** uses the real shared overlay and can be visible to viewers. It is not an isolated editor preview; do the first check off-stream. Save pending settings before relying on them in Phone Deck or other actions.
+**Play preview** uses the real active media display and can be visible to viewers. It is not an isolated editor preview; do the first check off-stream. Save pending settings before relying on them in Phone Deck or other actions.
 
 ## Adjust presentation
 
@@ -82,7 +84,7 @@ Streamer.bot references: [Set Argument](https://docs.streamer.bot/api/sub-action
 | No registered videos | Add media in Companion, refresh here and save. |
 | Black/hidden playback | Current scene visibility, open Universal Overlay, saved enabled ID and a browser-supported codec. |
 | No sound | Player volume, any muting argument, OBS source audio and monitoring/output. |
-| Clip restarts after a scene change | Leaving an allowed scene removes Video's frame. Returning may rebuild an active clip from the beginning. Avoid multiple playback overlays. |
+| Clip restarts after a scene change | Leaving an allowed scene removes Video's frame. Returning now stays silent for the previous request. Send a fresh Play after the intended source is ready. |
 | Disconnected | Keep Companion/Streamer.bot running and restore the WebSocket connection. Reconnect reads saved state without issuing a new Play. |
 | Old actions look Ready but behave differently | Names alone cannot verify imported code. Reimport a required functional update after backing up; documentation/editor-only updates need no native reimport. |
 
@@ -91,3 +93,13 @@ Back up Streamer.bot and Companion's data profile before uninstall or rollback. 
 Video 2.3.0 introduced request-bound acceptance for Walk Ons and required updated native actions. The later category, guide and read-only ID changes keep that native action data unchanged.
 
 BRB Rotation requires Video Player 2.5.0's updated native import and initialization. Its optional correlated request protocol rejects busy playback and preserves accepted request IDs across configuration and Stop. Existing manual Video actions retain their identities and settings.
+
+## Exclusive rendering and recovery
+
+Open the intended display before sending Play. Each new request is claimed by one acknowledged renderer; an action RPC reply alone is not permission to play. Multiple updated views cannot consume the same request. The first successful claim wins, so keep one intended display route active for predictable placement.
+
+Opening, reloading, re-entering a scene or reconnecting a source does not replay its existing request. A claim not acknowledged within five seconds remains silent; late responses do not start it and no alternative renderer takes over. Stop/Back, inspect the intended source, then issue a fresh request. Renderer completion is scoped to its exact request and owner; old or losing views cannot stop a newer request.
+
+During eventual adoption, be off-stream, stop media/BRB and close every old direct/aggregate/preview view before replacing native actions and reopening updated sources. An already loaded old script does not implement this protocol. Preserve the existing Widgets ownership handoff; do not clear ownership records on a timeout. Current requests are not migrated into new playback automatically.
+
+Clip provider/mute changes apply on the next fresh request; saving settings does not reload the playing clip. Presentation changes that do not reload media remain available. Native acceptance still does not prove audible output or successful external embed playback.

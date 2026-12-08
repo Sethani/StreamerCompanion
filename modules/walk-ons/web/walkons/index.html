@@ -18,7 +18,7 @@
       <button id="save-settings" type="button">Save behaviour</button>
       <button id="reset-session" type="button" class="secondary">Reset all eligibility</button>
     </section>
-    <form id="walkon-form" autocomplete="off">
+    <p id="entrance-availability" role="status"></p><form id="walkon-form" autocomplete="off">
       <label>Twitch login<input id="login" placeholder="username" required></label>
       <label>Type<select id="type"><option value="sound">Sound</option><option value="soundpool">Weighted sound pool</option><option value="video">Video</option></select></label>
       <label id="sound-row">Sound<select id="sound-value"></select></label>
@@ -28,14 +28,18 @@
         <div id="sound-pool"></div><p class="help">A weight of 3 is three times as likely as a weight of 1.</p>
       </fieldset>
       <label id="video-row" hidden>Video<select id="video-value"></select></label>
-      <label>Title<input id="title" placeholder="Optional title for videos"></label>
+      <label id="title-row" hidden>Title<input id="title" placeholder="Optional title for videos"></label>
       <label>Volume <output id="volume-output">100%</output><input id="volume" type="range" min="0" max="1" step="0.05" value="1"></label>
       <label class="checkbox"><input id="enabled" type="checkbox" checked> Enabled</label>
       <div class="actions"><button type="submit">Save</button><button id="clear" type="button" class="secondary">Clear</button></div>
     </form>
     <section><h2>Configured</h2><ul id="walkon-list"></ul></section>
+    <section id="chat-rules"><h2>General chat-to-media rules</h2><p>Named entrances take priority. Otherwise, the lowest priority number wins (ties use creation order). One playback per message; busy media is skipped, with no queue. New rules start paused.</p><p id="rules-summary" role="status">Import updated Walk Ons actions to configure rules.</p><p id="rules-feedback" role="status"></p><ul id="rules-list"></ul><button id="new-rule" type="button">New rule</button>
+<p id="rule-availability" role="status"></p><form id="rule-form"><input id="rule-id" type="hidden"><label>Rule name<input id="rule-label" maxlength="80" required></label><label class="checkbox"><input id="rule-enabled" type="checkbox"> Enabled</label><label>Priority (lower runs first)<input id="rule-priority" type="number" min="0" max="1000" step="1" value="100" required></label><label>Who<select id="rule-audience"><option value="selected">Selected people</option><option value="anyone">Anyone, including broadcaster and bots</option></select></label><label>Twitch logins (comma or space separated)<input id="rule-people" placeholder="viewer1, viewer2"></label><label>When<select id="rule-when"><option value="first-match">First qualifying message per person</option><option value="first-ordinary">First ordinary message per person</option><option value="once-rule">First qualifying message for this rule</option><option value="every-match">Every qualifying message</option></select></label><label>Message condition<select id="rule-condition"><option value="any">Any message</option><option value="contains">Contains text</option><option value="exact">Equals text</option><option value="prefix">Starts with text</option></select></label><label>Condition text<input id="rule-text" maxlength="160"></label><label class="checkbox"><input id="rule-case" type="checkbox"> Match case</label><label class="checkbox"><input id="rule-ignore-commands" type="checkbox" checked> Ignore commands</label><label>Command prefix<input id="rule-command-prefix" maxlength="8" value="!" required></label><label>Playback<select id="rule-type"><option value="sound">Sound</option><option value="soundpool">Saved Sound Player pool</option><option value="video">Video</option></select></label><label><span id="rule-media-label">Sound</span><select id="rule-value" required></select></label><label>Volume (%)<input id="rule-volume" type="number" min="0" max="100" step="1" value="100" required></label><label id="rule-title-row" hidden>Video title (optional; supports {login})<input id="rule-title" maxlength="140"></label><div class="actions"><button id="save-rule" type="submit">Save rule</button><button id="reload-rule" type="button" class="secondary">Discard and reload</button></div></form>
+<p>First ordinary checks the condition on that person’s first eligible non-command message: if it misses, that person cannot qualify for this rule until reset. If it matches but media is busy or a named entrance wins, playback stays eligible for a later ordinary message. Other modes wait for matching messages. Editing preserves eligibility; resets are explicit.</p><div class="actions"><button id="check-rules" type="button">Check unconfirmed playback</button><button id="reset-rules" type="button" class="secondary">Clear all rule eligibility</button></div><p>Rule tests play the saved media without checking the message condition or consuming eligibility, including paused rules. Unconfirmed playback blocks further general-rule playback until checked or explicitly cleared after inspecting the player. Named entrance resets and rule resets are separate.</p></section>
   </main>
-  <script src="../../universal-dock/shared/streamerbot-transport.js"></script>
-  <script src="./app.js"></script>
+  <script src="/api/public/runtime/v1/streamerbot-transport.js"></script>
+  <script src="./rules.js"></script>
+  <script src="./availability.js"></script><script src="./app.js"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ async function waitFor(check, label, timeout = 12000) {
 }
 function window() { const result = new BrowserWindow({ show: false, webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } }); windows.push(result); return result; }
 async function main() {
-  await app.whenReady(); test = await fixture(temporary, CompanionHost); await test.host.installCatalogModule("video");
+  await app.whenReady(); test = await fixture(temporary, CompanionHost); await test.host.installCatalogModule("universal-dock"); await test.host.installCatalogModule("video");await test.host.installCatalogModule("source-modules");await test.host.installCatalogModule("universal-overlay");
   const generator = window(); await generator.loadURL("data:text/html,<canvas width='64' height='36'></canvas>");
   const bytes = await generator.webContents.executeJavaScript(`(async()=>{
     const canvas=document.querySelector('canvas'),context=canvas.getContext('2d');context.fillStyle='#3498db';context.fillRect(0,0,64,36);
@@ -77,9 +77,10 @@ async function main() {
   const overlay = window(); await overlay.loadURL(test.base + "/api/public/assets/universal-overlay/overlay/index.html");
   const executeOverlay = (source) => overlay.webContents.executeJavaScript(source);
   await new Promise((resolve) => setTimeout(resolve, 400)); assert.equal(await executeOverlay("document.querySelectorAll('iframe').length"), 0, "Unconfigured overlays must stay hidden");
-  const playback = (revision, startedAtMs, loop = true) => test.broadcast({ schemaVersion: 1, feature: "video", revision, payload: { config, current: { visible: true, src: media.src, title: "Synthetic title", volume: 0.25, loop, startedAtMs, presentation: config.presentation } } });
-  playback(3, 101);
+  const playback = (revision, startedAtMs, loop = true) => {const old=JSON.parse(test.globals.get("portable.video.state")),previous=old?.payload.current;test.broadcast({schemaVersion:1,feature:"video",revision:Math.max(revision,(old?.revision||0)+1),payload:{rendererProtocol:1,config,current:{requestId:"00000000-0000-4000-8000-"+String(startedAtMs).padStart(12,"0"),rendererId:previous?.startedAtMs===startedAtMs?previous.rendererId||"":"",visible:true,src:media.src,title:"Synthetic title",volume:0.25,loop,startedAtMs,presentation:config.presentation}}});};
+
   test.broadcast({ schemaVersion: 1, feature: "moduleRouting", revision: 2, payload: { modules: { video: { mode: "scenes", scenes: ["Synthetic Scene"] } }, currentScene: "Synthetic Scene" } });
+  await waitFor(()=>executeOverlay("document.querySelectorAll('iframe').length===1"),"renderer opened before request");await new Promise(r=>setTimeout(r,250));playback(3,101);
   const playing = "document.querySelector('iframe')?.contentDocument?.querySelector('video')?.paused===false";
   await waitFor(() => executeOverlay(playing), "real generated media playback through ranged host route");
   assert.equal(await executeOverlay("document.querySelector('iframe').contentDocument.getElementById('title').textContent"), "Synthetic title");
@@ -90,15 +91,15 @@ async function main() {
   test.broadcast({ schemaVersion: 1, feature: "moduleRouting", revision: 3, payload: { modules: { video: { mode: "scenes", scenes: ["Synthetic Scene"] } }, currentScene: "Other Scene" } });
   await waitFor(() => executeOverlay("document.querySelectorAll('iframe').length===0"), "scene routing removes playback frame");
   test.broadcast({ schemaVersion: 1, feature: "moduleRouting", revision: 4, payload: { modules: { video: { mode: "global", scenes: [] } }, currentScene: "Other Scene" } });
-  await waitFor(() => executeOverlay(playing), "routing back into module");
+  await waitFor(()=>executeOverlay("document.querySelectorAll('iframe').length===1"),"routing back creates silent renderer");await new Promise(r=>setTimeout(r,300));assert.equal(await executeOverlay(playing),false,"Scene reentry must not replay current request");
   playback(5, 202, false);
-  await waitFor(() => test.calls.some((call) => call.action.name === "Video - Stop" && call.args.startedAtMs === 202), "natural video completion acknowledgement");
+  await waitFor(() => test.calls.some((call) => call.action.name === "Video - Renderer" && call.args.rendererOperation === "complete" && call.args.startedAtMs === 202), "natural video completion acknowledgement");
   await waitFor(() => executeOverlay("document.querySelector('iframe').contentDocument.getElementById('player').style.display==='none'"), "completion hides player");
   playback(7, 303);
   await waitFor(() => executeOverlay(playing), "second playback");
   for (const socket of test.websocket.clients) socket.close();
   await waitFor(() => executeOverlay("document.querySelectorAll('iframe').length===0"), "disconnect hides overlays");
-  await waitFor(() => executeOverlay(playing), "reconnect restores current globals", 15000);
+  await waitFor(()=>executeOverlay("document.querySelectorAll('iframe').length===1"),"reconnect restores silent view",15000);await new Promise(r=>setTimeout(r,250));assert.equal(await executeOverlay(playing),false,"Reconnect must not replay active snapshot");playback(9,404);await waitFor(()=>executeOverlay(playing),"fresh request after reconnect");
   assert.equal(test.calls.filter((call) => call.action.name === "Video - Play").length, 0, "Opening pages/reconnecting must never invoke Play");
   assert.ok(windows.every((item) => !item.isVisible()));
   console.log("Packaged hidden browser acceptance passed: manifest Dock/Tests, explicit media/save, real video playback/completion, duplicate state, scene routing, disconnect/reconnect; no live services or data used.");

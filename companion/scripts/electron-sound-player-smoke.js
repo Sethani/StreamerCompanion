@@ -14,6 +14,7 @@ async function main() {
   server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const send = (body, type = 'application/json') => { res.writeHead(200, { 'Content-Type': type }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
+    if(url.pathname==='/api/public/modules'){const m=require('../../modules/sound-player/module.json'),context={manifests:new Map([[m.id,m]]),states:new Map([[m.id,{state:'ready'}]]),connected:true,actionStatus:new Map(m.streamerbot.requiredActions.map(name=>[name,true])),services:new Map()},f=require('../src/feature-availability');return send({modules:[{packageId:m.id,state:'ready',actionReadiness:f.actionReadiness(m,f.featureAvailability(m,context))}]});}
     if (url.pathname === '/state') return send(envelope());
     if (url.pathname === '/api/public/media/sound-player') return send({ media: [{ id: 'tone', label: 'Synthetic silent WAV', src: origin + '/silent.wav' }] });
     if (url.pathname === '/silent.wav') return send(wav(), 'audio/wav');

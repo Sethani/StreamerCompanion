@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "brb-rotation",
   "name": "BRB Rotation",
-  "version": "1.0.1",
+  "version": "1.6.0",
   "description": "Mix selected videos, followed-channel clips and self clips until you return.",
   "author": "Sethani",
   "license": "MIT",
@@ -28,17 +28,17 @@
     "importFile": "streamerbot/brb-rotation.sb"
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.1.4",
-      "video": "^2.5.0",
-      "self-clips": "^1.0.1",
-      "shoutout-clips": "^2.2.1"
-    },
+    "modules": {},
     "optionalModules": {
-      "phone-deck": "^2.0.5"
+      "phone-deck": "^2.0.5",
+      "universal-dock": "^1.1.4",
+      "video": "^2.7.0",
+      "self-clips": "^1.0.1",
+      "shoutout-clips": "^2.4.0",
+      "auto-shoutouts": "^1.2.0"
     },
     "capabilities": {},
-    "companion": ">=1.4.1"
+    "companion": ">=1.10.0"
   },
   "web": {
     "root": "web"
@@ -52,6 +52,7 @@
     "ownership": "streamerbot",
     "overlays": [],
     "actions": [
+      "BRB - Engine",
       "BRB - Initialize",
       "BRB - Health",
       "BRB - Configure",
@@ -67,7 +68,9 @@
     "dependencies": [
       "streamerbot-websocket"
     ],
-    "optionalDependencies": [],
+    "optionalDependencies": [
+      "universal-dock"
+    ],
     "settings": [],
     "tests": [],
     "transport": {
@@ -90,7 +93,9 @@
           "currentSource": "payload.currentSource",
           "followedCached": "payload.followedCached",
           "refreshRemaining": "payload.refreshRemaining",
-          "pending": "payload.pending"
+          "pending": "payload.pending",
+          "sourceRequirementsMet": "payload.sourceRequirementsMet",
+          "canToggle": "payload.canToggle"
         },
         "ack": {
           "path": "payload.phoneDeckResults",
@@ -131,6 +136,10 @@
             {
               "field": "phoneDeckVersion",
               "equals": 1
+            },
+            {
+              "field": "sourceRequirementsMet",
+              "equals": true
             }
           ]
         },
@@ -157,6 +166,10 @@
             {
               "field": "phoneDeckVersion",
               "equals": 1
+            },
+            {
+              "field": "canToggle",
+              "equals": true
             }
           ]
         },
@@ -201,5 +214,170 @@
         }
       ]
     }
-  }
+  },
+  "features": [
+    {
+      "id": "configuration",
+      "name": "Open settings and status"
+    },
+    {
+      "id": "videos",
+      "name": "Selected videos",
+      "modules": {
+        "video": "^2.7.0"
+      },
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Start",
+          "BRB - Stop",
+          "BRB - Tick"
+        ],
+        "video": [
+          "Video - Engine",
+          "Video - Play",
+          "Video - Stop",
+          "Video - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "followed",
+      "name": "Followed-channel clips",
+      "modules": {
+        "shoutout-clips": "^2.4.0"
+      },
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Start",
+          "BRB - Stop",
+          "BRB - Tick"
+        ],
+        "shoutout-clips": [
+          "Shoutout Clips - Engine",
+          "Shoutout Clips - Play",
+          "Shoutout Clips - Stop",
+          "Shoutout Clips - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "self",
+      "name": "Self clips",
+      "modules": {
+        "self-clips": "^1.0.1",
+        "shoutout-clips": "^2.4.0"
+      },
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Start",
+          "BRB - Stop",
+          "BRB - Tick"
+        ],
+        "shoutout-clips": [
+          "Shoutout Clips - Engine",
+          "Shoutout Clips - Play",
+          "Shoutout Clips - Stop",
+          "Shoutout Clips - Renderer"
+        ],
+        "self-clips": [
+          "Self Clips - Engine",
+          "Self Clips - Play Next"
+        ]
+      }
+    },
+    {
+      "id": "stop-recovery",
+      "name": "Stop and return safely",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Stop"
+        ]
+      }
+    },
+    {
+      "id": "clear-recovery",
+      "name": "Confirmed pending ownership recovery",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Clear Pending"
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Save stopped session settings",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Configure"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Read session and scene inventory",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Health"
+        ]
+      }
+    },
+    {
+      "id": "initialize",
+      "name": "Initialize stopped session",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "refresh",
+      "name": "Refresh followed clip cache",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Refresh"
+        ]
+      }
+    },
+    {
+      "id": "toggle",
+      "name": "Explicit start or stop toggle",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Toggle"
+        ]
+      }
+    },
+    {
+      "id": "command-stop-recovery",
+      "name": "Authorized Back command",
+      "streamerbot": true,
+      "actions": {
+        "brb-rotation": [
+          "BRB - Engine",
+          "BRB - Command Stop"
+        ]
+      }
+    }
+  ]
 }

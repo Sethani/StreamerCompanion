@@ -9,7 +9,7 @@ let test;const windows=[];const errors=[];let effects=0, hiddenModule=false, off
 async function wait(check,label){const until=Date.now()+12000;while(Date.now()<until){if(await check())return;await new Promise(r=>setTimeout(r,50));}throw new Error('Timed out: '+label);}
 function win(preload){const w=new BrowserWindow({show:false,width:920,height:680,webPreferences:{contextIsolation:true,nodeIntegration:false,backgroundThrottling:false,...(preload?{preload}: {})}});windows.push(w);w.webContents.on('console-message',(_e,level,message)=>{if(level===3&&!message.includes('Content Security Policy')){errors.push(message);console.error('Renderer:',message);}});return w;}
 async function main(){
- await app.whenReady();test=await fixture(temporary,CompanionHost);await test.host.installCatalogModule('video');test.host.uiPreferences.setDeveloperTools(true);
+ await app.whenReady();test=await fixture(temporary,CompanionHost);await test.host.installCatalogModule('universal-dock');await test.host.installCatalogModule('video');await test.host.installCatalogModule("source-modules");await test.host.installCatalogModule("universal-overlay");test.host.uiPreferences.setDeveloperTools(true);
  for(let i=0;i<120;i++) {
   const directory=path.join(test.host.registry.dataDirectory,'picker-'+i);fs.mkdirSync(path.join(directory,'web'),{recursive:true});
   fs.writeFileSync(path.join(directory,'module.json'),JSON.stringify({schemaVersion:2,id:'picker-'+i,name:'Picker '+i,version:'1.0.0',description:'Synthetic café controls',streamerbot:{requiredActions:[]},web:{root:'web'},ui:{id:'picker-alias-'+i,name:'Picker '+i,category:i%2?'Games':'Chat',dockPage:'/index.html'}}));

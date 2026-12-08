@@ -1,5 +1,7 @@
 # Cameras
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.9.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Switch the contents of two existing OBS camera scenes from one control panel. Use webcams, your PNG tuber, a Reactive guest or an OBS video input, with separate mode controls for Main Camera and Camera 2.
 
 ## Set up your source mappings
@@ -10,7 +12,7 @@ Switch the contents of two existing OBS camera scenes from one control panel. Us
 4. Expand **Source mappings**. Choose your existing **Main scene** and **Camera 2 scene**, then map the source roles you use: Monitor webcam, Laptop webcam, My PNG tuber and Guest PNG tuber. Frame and Background are optional.
 5. Press **Save mappings**. This stores the mappings without switching cameras. When ready to change OBS, choose a mode for the relevant slot, or use **Reapply** for saved configured modes.
 
-New installations have empty mappings and do not change OBS until configured. No additional service or audience browser source is needed. Reactive Guests 2.1.0 or newer is optional and needed only for Reactive guest mode.
+New installations have empty mappings and do not change OBS until configured. No additional service or audience browser source is needed. Reactive Guests 2.2.0 or newer is optional and needed only for Reactive guest mode.
 
 ## Choose what each slot shows
 
@@ -39,3 +41,9 @@ The router also manages the selected webcam/browser source's established deactiv
 Keep source mappings and provider URLs private and retain your Streamer.bot/OBS backups. Updates preserve saved mappings.
 
 First-party source: Sethani, MIT.
+
+## Independent feature availability (2.2.0)
+
+Ordinary webcam/PNG/existing OBS video-source modes need no Reactive package, Video Player, aggregate overlay, Dock or Phone Deck. Reactive guest mode additionally needs the compatible Reactive package and its Engine plus Cameras Assign/Sync actions. Missing, disabled or unverified integration actions disable only guest selection/assignment; other camera modes remain available. Reapply is unavailable when its selected Reactive input is unavailable; switching another slot still stays scoped to that slot.
+
+Mappings remain editable/saveable while OBS is offline if Streamer.bot and the mapping actions are available. Applying modes needs native action readiness plus current OBS availability. Diagnostics distinguish action requirements from actual OBS connection; they do not certify a source mapping exists. Capability refresh performs no apply operation and preserves unsaved mapping edits. No native code/action/Phone change in this update; no additional import beyond previously prepared engine updates. Existing reconnect behaviour is unchanged.

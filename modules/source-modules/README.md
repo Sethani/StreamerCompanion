@@ -1,14 +1,22 @@
 # Overlay Visibility
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.10.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Choose whether each supported overlay is hidden, shown in all scenes, or shown only in selected OBS scenes.
 
 Find it under **System**. This is the module previously displayed as **Source Modules**. Its package ID and supplied **Module Routing -** action identities are unchanged.
 
 ## What you need
 
-Keep Companion and Streamer.bot running. Install Overlay Visibility and Universal Dock through the catalogue. Use [Universal Overlay](../universal-overlay/README.md) for the shared audience source.
+Keep Companion and Streamer.bot running to read or save native rules. Install Overlay Visibility through the catalogue; Universal Dock is optional. Use [Universal Overlay](../universal-overlay/README.md) for the shared audience source.
 
-Streamer.bot must be connected to OBS to follow its current scene. Overlay Visibility has no separate service or audience source. See **Help → Getting started** for local Streamer.bot and OBS WebSocket connections.
+Streamer.bot must be connected to OBS to follow its current scene, but OBS is not needed to edit or save rules. Overlay Visibility has no separate service or audience source. See **Help → Getting started** for local Streamer.bot and OBS WebSocket connections.
+
+## Independent controls
+
+Save checks only **Module Routing - Save** and **Module Routing - Engine**. Missing Initialize or Scene Changed imports do not block it. The optional Phone control uses its existing Engine action directly and needs neither wrapper. Scene tracking has its own import readiness; an enabled action alone does not certify OBS connectivity. Universal Overlay is needed only to display aggregate output. Direct module displays use their own settings.
+
+Rules for missing or unavailable overlays remain visible as saved rules. Their exact scene lists stay editable; saving does not install a module or load a renderer. Disconnected controls retain the draft but cannot save. After a save, the editor checks a newer native revision and matching saved rules before confirming success. An unconfirmed request retains the draft and is never automatically retried; inspect saved routing before another attempt.
 
 ## First setup
 
@@ -36,7 +44,7 @@ Visibility allows rendering; it does not trigger a sound, start a video, add an 
 
 ## Scene changes and widget groups
 
-Ordinary overlays unload outside allowed scenes. Video can restart an active clip when returning; Sound requires an explicit new request after a renderer opens. Stop a waiting Sound request and Play again after enabling visibility.
+Ordinary overlays unload outside allowed scenes. Current media owners do not replay a request merely because a renderer opens or reconnects. Stop an uncertain old request before deliberately starting a new one; changing visibility does not transfer playback ownership. Follow each media module’s recovery instructions.
 
 Embedded Widgets can expose separate named groups. Ordinary scene hiding retains their browser sessions; explicitly disabling a group unloads it. Read that module's Renderer recovery instructions before moving or closing its renderer.
 

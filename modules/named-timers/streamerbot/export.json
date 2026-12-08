@@ -663,6 +663,80 @@
           }
         ],
         "collapsedGroups": []
+      },
+      {
+        "id": "c45c583d-fbe6-47dd-b91a-7e8e578539bb",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Named Timers - Set Owned Timer",
+        "group": "Language Timers",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "namedTimersMode",
+            "value": "owned-set",
+            "autoType": false,
+            "id": "bf5b6f5b-5f4b-47dc-bbf3-8ef8915ae2b2",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "64f06ada-2dd9-49d6-8af0-e2b31c67fd75",
+            "runImmedately": true,
+            "id": "5e67e190-2d95-4ed8-84bc-b70018093aec",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "49774dbf-803b-4238-b212-9087e33524cf",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Named Timers - Clear Owned Timer",
+        "group": "Language Timers",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "namedTimersMode",
+            "value": "owned-clear",
+            "autoType": false,
+            "id": "a21bdf7e-1ada-49cb-9a64-ec60a95096b7",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "64f06ada-2dd9-49d6-8af0-e2b31c67fd75",
+            "runImmedately": true,
+            "id": "ea3c5427-fc3f-4d7f-bbb1-3b73f79975f1",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
       }
     ],
     "queues": [

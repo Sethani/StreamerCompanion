@@ -9,8 +9,12 @@ const saveButton = document.getElementById("save-button");
 const portable = window.StreamingTransport.create();
 let state = null;
 let bindings = {};
-let dirty = false, busy=false, refreshing=false, uncertainId="", connected=true;
+let dirty = false, busy=false, refreshing=false, uncertainId="", connected=false,featureRows=null,featureTimer;
 
+function available(id){return connected&&featureRows?.find(f=>f.id===id)?.available===true;}
+function focusReady(){return available('focus')&&state?.focusInventoryProtocol===1&&state.focusInventoryAvailable===true;}
+function renderCapabilities(){document.getElementById('feature-availability').textContent=(featureRows||[]).map(f=>f.name+': '+(f.available?'action requirements present':f.reasons.join(' '))).join(' ')+(state?.focusInventoryProtocol===1?(state.focusInventoryAvailable===true?' Window helper inventory available; activation is checked when requested.':' Window helper unavailable or not verified; category and saved links remain independent.'):' Import updated Scene Links actions to verify window-helper availability.')+' Twitch read status does not certify category-write permission; each request is checked by Twitch.';for(const button of sceneList.querySelectorAll('button[data-action=focus]'))button.disabled=blocked()||!getBinding(button.dataset.scene).window.processName||!focusReady();for(const button of sceneList.querySelectorAll('button[data-action=category]'))button.disabled=blocked()||!getBinding(button.dataset.scene).category||!available('category');saveButton.disabled=blocked()||!available('settings');refreshButton.disabled=refreshing||busy||!available('inventory');}
+async function checkFeatures(){try{const response=await fetch('/api/public/modules',{cache:'no-store'});if(!response.ok)throw Error();featureRows=(await response.json()).modules?.find(m=>m.packageId==='scene-bindings')?.features||null;}catch{featureRows=null;}if(state)renderCapabilities();}
 function showFeedback(message, error = false) {
   feedback.textContent = message;
   feedback.className = error ? "feedback error" : "feedback";
@@ -110,7 +114,7 @@ function renderRow(sceneName, missing = false) {
 }
 
 function render() {
-  obsStatus.textContent = state.obsAvailable ? "connected" : "not connected";
+  obsStatus.textContent = !connected ? "Streamer.bot disconnected" : state.obsAvailable ? "connected" : "not connected";
   currentScene.textContent = state.currentScene || "--";
   const execution = state.lastExecution || {};
   lastExecution.textContent = execution.sceneName ? `${execution.sceneName}: ${execution.status}` : "none";
@@ -131,18 +135,18 @@ function render() {
     row.querySelector('[data-action="category"]').disabled=!binding.category||blocked();
     row.querySelector('[data-action="focus"]').disabled=!binding.window.processName||blocked();
   });
-  saveButton.disabled=blocked();
+  renderCapabilities();
 }
 
 function renderLiveStatus(liveState) {
-  obsStatus.textContent = liveState.obsAvailable ? "connected" : "not connected";
+  obsStatus.textContent = !connected ? "Streamer.bot disconnected" : liveState.obsAvailable ? "connected" : "not connected";
   currentScene.textContent = liveState.currentScene || "--";
   const execution = liveState.lastExecution || {};
   lastExecution.textContent = execution.sceneName ? `${execution.sceneName}: ${execution.status}` : "none";
   if (liveState.obsError) privateError.textContent = liveState.obsError;
 }
 
-function blocked(){return busy||refreshing||Boolean(uncertainId)||!connected||state?.operation?.status==="running";}
+function blocked(){return !state||busy||refreshing||Boolean(uncertainId)||!connected||state?.operation?.status==="running";}
 function acknowledgement(p,id){return p?.completedOperations?.[id]||(p?.lastRequestId===id&&p.operation?.requestId===id?p.operation:null);}
 function terminal(p,id){return ["ok","partial","error","superseded"].includes(acknowledgement(p,id)?.status);}
 function execute(command,args={}){
@@ -165,7 +169,7 @@ sceneList.addEventListener("input",event=>{
  const field=event.target.dataset.field,name=event.target.dataset.scene;if(!name||!["category","title"].includes(field))return;
  const binding=structuredClone(getBinding(name));if(field==="category")binding.category=event.target.value;else binding.window.titleContains=event.target.value;
  if(!binding.category&&!binding.window.processName)delete bindings[name];else bindings[name]=binding;dirty=true;
- const row=event.target.closest(".scene-row");row.classList.toggle("configured",Boolean(binding.category||binding.window.processName));row.querySelector('[data-action="category"]').disabled=!binding.category||blocked();showFeedback("Unsaved changes.");
+ const row=event.target.closest(".scene-row");row.classList.toggle("configured",Boolean(binding.category||binding.window.processName));row.querySelector('[data-action="category"]').disabled=!binding.category||blocked()||!available('category');showFeedback("Unsaved changes.");
 });
 sceneList.addEventListener("change",event=>{
  if(event.target.dataset.field!=="window")return;const name=event.target.dataset.scene,binding=structuredClone(getBinding(name)),option=event.target.selectedOptions[0];
@@ -174,18 +178,18 @@ sceneList.addEventListener("change",event=>{
 sceneList.addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");if(!button)return;const name=button.dataset.scene,binding=getBinding(name);
  if(button.dataset.action==="remove"){delete bindings[name];dirty=true;render();showFeedback("Mapping removed locally. Save to keep the change.");return;}
- if(blocked())return;busy=true;render();
+ if(blocked()||button.dataset.action==='focus'&&!focusReady()||button.dataset.action==='category'&&!available('category'))return;busy=true;render();
  try{await execute(button.dataset.action==="focus"?"Test Focus":"Test Category",button.dataset.action==="focus"?{windowJson:JSON.stringify(binding.window)}:{category:binding.category});showFeedback(button.dataset.action==="focus"?"Window focus confirmed.":"Twitch accepted the category request.");}
  catch(error){showFeedback(error.message,true);}finally{busy=false;if(state)render();}
 });
 saveButton.addEventListener("click",async()=>{
- if(blocked())return;busy=true;render();
+ if(blocked()||!available('settings'))return;busy=true;render();
  try{const p=await execute("Save",{configJson:JSON.stringify({version:1,bindings})});dirty=false;accept(p);showFeedback("Scene links saved. Future scene changes will apply them.");}
  catch(error){showFeedback(error.message,true);}finally{busy=false;if(state)render();}
 });
 refreshButton.addEventListener("click",refresh);
 portable.subscribe("sceneBindings",event=>{if(uncertainId&&terminal(event.payload,uncertainId))uncertainId="";accept(event.payload);});
 portable.subscribe("connection",health=>{connected=Boolean(health.connected);if(!connected)showFeedback("Streamer.bot is unavailable. No Node fallback was used.",true);if(state)render();});
-portable.connect();setTimeout(refresh,300);
-const stateTimer=setInterval(()=>portable.refresh().catch(()=>{}),1500);window.addEventListener("beforeunload",()=>{clearInterval(stateTimer);portable.close();});
+checkFeatures();featureTimer=setInterval(checkFeatures,3000);portable.connect();setTimeout(refresh,300);
+const stateTimer=setInterval(()=>portable.refresh().catch(()=>{}),1500);window.addEventListener("beforeunload",()=>{clearInterval(stateTimer);clearInterval(featureTimer);portable.close();});
 

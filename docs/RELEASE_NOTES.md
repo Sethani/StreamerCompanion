@@ -1,3 +1,19 @@
+# Companion 1.10.1 — modularity and workflow preview
+
+Release candidate prepared December 8, 2026. Publication is not implied by this heading.
+
+- Module controls evaluate their own requirements. Universal Dock, Phone Deck and advanced chat routing are optional where the feature can operate independently; supported command modules offer Basic Chat.
+- Companion includes shared browser support, per-action readiness and recovery checks, practical guides, and compact normal module summaries with engineering details behind developer mode.
+- Independent module updates add Stream Check-in, Named Raffles with entry feedback and role weights, ad countdowns, Auto Shoutouts settings, optional Wheel triggers/sound/checklist integration, and an independent listener mix.
+- Phone Deck 2.5 supports a dedicated loopback endpoint for Cloudflare Tunnel with owner-only Access plus pairing. Public clients cannot administer pairing, certificates or connection credentials. Existing LAN HTTPS remains available.
+- Chat pronoun/emote handling, Pokémon forms, BRB/media timing and recovery, timers and startup routing include fixes. Existing state, Phone cards and request history are preserved.
+
+**Known issue:** Starting Soon automation still has an operator-reported failure in real startup. Investigation awaits the next normal stream setup; controlled regression tests do not establish that it is fixed. Spotify autoplay is intended for stream start, not scene entry. Raffle multi-account/handset acceptance remains deferred, and the listener transition-audio investigation remains open.
+
+Back up Companion's private profile and Streamer.bot before upgrading. Update the host before modules requiring its newer capabilities. Changed native modules require their matching Streamer.bot import; preserve customized commands and wrappers during import. A package update alone does not update native actions. Never replay a request whose outcome is unknown. Module versions and downloads remain independent of the app release.
+
+Previous release history follows.
+
 # Self Clip Shoutouts and BRB Rotation — November 21, 2026
 
 Independent module releases; Companion remains at 1.4.1.

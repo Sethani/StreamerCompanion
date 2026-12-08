@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "id": "countdown",
   "name": "Countdown",
-  "version": "1.1.2",
-  "description": "Start, pause, resume and clear a countdown in the combined overlay using Streamer.bot state.",
+  "version": "1.4.0",
+  "description": "Start, pause, resume and clear a countdown with optional standalone or shared overlay display.",
   "author": "Sethani",
   "license": "MIT",
   "documentation": "README.md",
@@ -22,15 +22,14 @@
     "importFile": "streamerbot/countdown.sb"
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.0.0"
-    },
+    "modules": {},
     "optionalModules": {
       "universal-overlay": "^1.0.0",
-      "source-modules": "^1.0.0"
+      "source-modules": "^1.0.0",
+      "universal-dock": "^1.0.0"
     },
     "capabilities": {},
-    "companion": ">=1.2.2"
+    "companion": ">=1.8.0"
   },
   "web": {
     "root": "web",
@@ -57,12 +56,12 @@
       "Countdown - Health"
     ],
     "dependencies": [
-      "universal-dock",
       "streamerbot-websocket"
     ],
     "optionalDependencies": [
       "universal-overlay",
-      "source-modules"
+      "source-modules",
+      "universal-dock"
     ],
     "settings": [
       "duration",
@@ -278,5 +277,72 @@
       ]
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "configuration",
+      "name": "Open countdown settings"
+    },
+    {
+      "id": "controls",
+      "name": "Countdown controls",
+      "streamerbot": true,
+      "actions": {
+        "countdown": [
+          "Countdown - Engine",
+          "Countdown - Start",
+          "Countdown - Pause",
+          "Countdown - Resume",
+          "Countdown - Clear",
+          "Countdown - Configure"
+        ]
+      }
+    },
+    {
+      "id": "direct-display",
+      "name": "Direct countdown display",
+      "streamerbot": true,
+      "actions": {
+        "countdown": [
+          "Countdown - Engine"
+        ]
+      }
+    },
+    {
+      "id": "aggregate-display",
+      "name": "Countdown through Universal Overlay",
+      "streamerbot": true,
+      "actions": {
+        "countdown": [
+          "Countdown - Engine"
+        ]
+      },
+      "modules": {
+        "universal-overlay": "^1.0.0",
+        "source-modules": "^1.0.0"
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize",
+      "streamerbot": true,
+      "actions": {
+        "countdown": [
+          "Countdown - Engine",
+          "Countdown - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "operation-health",
+      "name": "Health",
+      "streamerbot": true,
+      "actions": {
+        "countdown": [
+          "Countdown - Engine",
+          "Countdown - Health"
+        ]
+      }
+    }
+  ]
 }

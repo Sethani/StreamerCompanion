@@ -14,8 +14,8 @@ function wav() {
 
 async function fixture(root) {
   const output = path.join(root, "packages"), catalog = buildModules(["universal-dock", "walk-ons", "sound-player"], { output });
-  const allActions = catalog.modules.flatMap((item) => item.streamerbot.requiredActions), calls = [], globals = new Map(); let revision = 0;
-  let walkOns = { schemaVersion: 2, moduleVersion: "2.1.1", config: { roster: {}, sounds: {}, settings: { oncePerStream: true, defaultVolumePercent: 100 } }, session: { seen: [] }, lastEvent: null };
+  const allActions = catalog.modules.flatMap((item) => item.streamerbot.requiredActions), calls = [], globals = new Map(); let revision = 0, holdRules = false, actionInventory=allActions.map(name=>({name,enabled:true}));
+  let walkOns = { schemaVersion: 2, moduleVersion: "3.1.0",chatRulesProtocol:1,expectedRules:"initial",rulesCount:0,rulesUsedCount:0,rulesPendingCount:0,ruleCommandResults:{}, config: { rules:{},roster: {}, sounds: {}, settings: { oncePerStream: true, defaultVolumePercent: 100 } }, session: { seen: [] }, lastEvent: null };
   let sound = { serverTimeMs: Date.now(), current: { visible: false, startedAtMs: null, lastError: "" } };
   const websocket = new WebSocketServer({ host: "127.0.0.1", port: 0 }); await once(websocket, "listening");
   function publish(feature, payload) {
@@ -24,8 +24,10 @@ async function fixture(root) {
     for (const socket of websocket.clients) if (socket.readyState === 1) socket.send(JSON.stringify({ event: { source: "General", type: "Custom" }, data: envelope }));
   }
   publish("walkOns", walkOns); publish("walkonSound", sound);
+  function finishRule(name,args={}){let error='';if(name==='Walk Ons - Upsert Rule'||name==='Walk Ons - Delete Rule'){if(args.expectedRules!==walkOns.expectedRules)error='Rules changed. Reload before saving; your draft is retained.';else{if(name==='Walk Ons - Upsert Rule')walkOns.config.rules[args.ruleId]=JSON.parse(args.rule);else delete walkOns.config.rules[args.ruleId];walkOns.expectedRules='revision'+revision;}}if(name==='Walk Ons - Reset Rules')walkOns.rulesUsedCount=0;if(name==='Walk Ons - Check Rules')walkOns.rulesPendingCount=0;walkOns.rulesCount=Object.keys(walkOns.config.rules).length;walkOns.ruleCommandResults[args.requestId]={status:error?'failed':'completed',error};publish('walkOns',walkOns);}
   function action(name, args = {}) {
     calls.push({ name, args });
+    if(name.includes("Rule")){if(holdRules)return;finishRule(name,args);return;}
     if (name === "Walk Ons - Configure") walkOns.config = JSON.parse(args.config);
     else if (name === "Walk Ons - Upsert") walkOns.config.roster[args.login] = JSON.parse(args.item);
     else if (name === "Walk Ons - Delete") delete walkOns.config.roster[args.login];
@@ -44,7 +46,7 @@ async function fixture(root) {
   }
   websocket.on("connection", (socket) => socket.on("message", (raw) => {
     const request = JSON.parse(raw); let response = {};
-    if (request.request === "GetActions") response.actions = allActions.map((name) => ({ name }));
+    if (request.request === "GetActions") response.actions = actionInventory;
     else if (request.request === 'GetGlobal') response.variables = { [request.variable]: { name: request.variable, value: globals.get(request.variable) } }; else if (request.request === "GetGlobals") response.variables = [...globals].map(([variableName, value]) => ({ variableName, value }));
     else if (request.request === "Subscribe") {}
     else if (request.request === "DoAction") action(request.action.name, request.args || {});
@@ -58,6 +60,6 @@ async function fixture(root) {
   host.catalog.catalog = catalog; host.start(); await once(host.controlApi.server, "listening"); await host.installCatalogModule("walk-ons"); await host.installCatalogModule("sound-player");
   const source = path.join(root, "entrance.wav"); fs.writeFileSync(source, wav()); const media = host.webAssets.importMedia("walk-ons", [source]);
   sound.config = { library: Object.fromEntries(media.map(m=>[m.id,m])), pools: {}, settings: { masterVolumePercent: 100 } }; publish("walkonSound", sound);
-  return { host, websocket, calls, media, base: "http://127.0.0.1:" + port, state: () => ({ walkOns, sound }), async close() { await host.controlApi.stop(); for (const socket of websocket.clients) socket.terminate(); await new Promise((resolve) => websocket.close(resolve)); } };
+  return {catalog,allActions,setActions:value=>{actionInventory=value;},publish,finishRule,setHoldRules:value=>{holdRules=value;}, host, websocket, calls, media, base: "http://127.0.0.1:" + port, state: () => ({ walkOns, sound }), async close() { await host.controlApi.stop(); for (const socket of websocket.clients) socket.terminate(); await new Promise((resolve) => websocket.close(resolve)); } };
 }
 module.exports = { fixture };

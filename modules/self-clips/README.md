@@ -1,12 +1,14 @@
 # Self Clip Shoutouts
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.10.0 or newer**. Other feature-specific requirements below still apply. Import the updated Self Clips native actions to activate verified Stop recovery; installing the package alone does not update native code.
+
 Play a random unused clip from your connected Twitch broadcaster account. Each eligible clip is used once per saved cycle; the next request starts another cycle when the current pool is exhausted. Manual requests and future BRB callers share this same history.
 
 Find **Self Clip Shoutouts** under **Media** in Companion or Universal Dock.
 
 ## Setup
 
-1. Install Self Clip Shoutouts and its required Shoutout Clips 2.2.1 and Universal Dock dependencies. Keep your existing Shoutout Clips layout, mute and maximum duration settings.
+1. Install Self Clip Shoutouts and its required Shoutout Clips 2.4.0 dependency. Keep your existing Shoutout Clips layout, mute and maximum duration settings.
 2. Back up Streamer.bot, then import the updated **Shoutout Clips** actions and the new **Self Clips** actions using **Import into Streamer.bot… → Copy import code → Import String**. Updating the package alone does not update native code.
 3. Run **Shoutout Clips - Initialize** and **Self Clips - Initialize** once after these imports, while playback is stopped. The selector's Initialize preserves history and performs no clip lookup or playback.
 4. Use your existing Universal Overlay source and allow **Shoutout Clips** in Overlay Visibility. This module adds no audience source, renderer or service.
@@ -46,4 +48,18 @@ Back up private Streamer.bot globals/profile and native actions before imports o
 
 Experimental module. Verify native imports, Twitch lookup and audible overlay behavior in your own setup before using it live. First-party code: Sethani, MIT.
 
-Timing fix in 1.0.1: self-clip refresh saves the actual clip duration. After importing the updated Self Clips and Shoutout Clips 2.2.1 actions, refresh your own clips once to populate timings; existing used-cycle history is retained.
+Timing fix in 1.0.1: self-clip refresh saves the actual clip duration. After importing the updated Self Clips and Shoutout Clips 2.4.0 actions, refresh your own clips once to populate timings; existing used-cycle history is retained.
+
+Companion keeps configuration and cycle history reachable if Shoutout Clips is missing. Play Next waits for its declared playback requirements; recovery controls remain accessible. The native player still validates the playback owner when requested.
+
+Companion 1.8 checks declared native actions per feature, including disabled or unverified imports. These checks never run actions and do not confirm rendering or audible output. Runtime owners still validate each requested operation.
+
+This candidate requires the new exclusive-renderer player imports (Video 2.7 / Shoutout Clips 2.4 as selected). Import the updated caller actions too. Missing renderer protocol is rejected before dispatch. Keep the intended source open before starting; recovering a closed/reconnected source requires Stop/Back and a fresh request, without repeating an uncertain intent. Existing histories and counts are preserved.
+
+## Independent recovery (1.5)
+
+Stop, Resolve Pending, confirmed Skip Pending, confirmed Return Last, refresh and history each check only their own Self Clips wrapper plus Engine. Missing Play/renderer or unrelated wrappers do not block these controls. The Shoutout Clips package remains a genuine required playback owner; removing that package blocks dispatch rather than falsely enabling controls. Refresh still requires Twitch credentials/API access at execution.
+
+Stop verifies the exact player schema/protocol and saved start identity. A missing helper, missing/corrupt state or wrong owner cannot be treated as stopped. A durable last.stopAttempted claim precedes the Stop effect; completion requires readback showing that playback ended or was replaced. Unknown/rejected/no-op Stops retain history and cannot resend after restart. A lost reply can be confirmed from player state. Stop/check the player directly, then use Stop again to reconcile an uncertain result. Replacement playback is never stopped.
+
+Pending playback acceptance must be resolved before Stop acts on a last clip. Resolve reads acceptance without replay. Skip retains its explicit confirmation and marks an unresolved selection used without starting/stopping media; Return Last retains its confirmation/cycle/pending guards and changes only the unused pool. History, cycle counts, pending claims and existing Phone IDs/layouts are preserved.

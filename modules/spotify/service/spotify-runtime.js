@@ -56,6 +56,10 @@ function status() {
     service: "spotify",
     ready: true,
     configured: configured(settings),
+    sceneAutomationEnabled: Boolean(settings.sceneAutomation?.enabled),
+    songCommandEnabled: Boolean(settings.announcements?.songCommandEnabled),
+    playlistCommandEnabled: Boolean(settings.announcements?.playlistCommandEnabled),
+    nowPlayingEnabled: Boolean(settings.announcements?.nowPlayingEnabled),
     hasClientId: Boolean(settings.clientId),
     hasClientSecret: Boolean(settings.clientSecret),
     hasRefreshToken: Boolean(token.refreshToken),
@@ -238,13 +242,23 @@ function normalizedScenes(settings) {
   return sceneBindings(settings).map((entry) => String(entry.scene || "").trim()).filter(Boolean);
 }
 
-async function handleScene(sceneName) {
+let sceneTail = Promise.resolve();
+function handleScene(sceneName) {
+  const work = sceneTail.then(() => applyScene(sceneName));
+  sceneTail = work.catch(() => {});
+  return work;
+}
+
+async function applyScene(sceneName) {
   const scene = String(sceneName || "").trim();
   if (!scene) throw new Error("Scene name is required.");
   const settings = config();
   const automation = settings.sceneAutomation || {};
   const scenes = normalizedScenes(settings);
   const wasScene = runtime.currentScene;
+  // Reconnection snapshots are observations, not new entries. This also keeps
+  // a manual pause from being undone by an identical scene notification.
+  if (wasScene.toLowerCase() === scene.toLowerCase()) return { status: "scene-unchanged", scene };
   runtime.currentScene = scene;
   if (!automation.enabled || !scenes.length) return { status: "disabled", scene };
   const isMusicScene = scenes.some((candidate) => candidate.toLowerCase() === scene.toLowerCase());
@@ -491,6 +505,10 @@ const announcementTimer = setInterval(() => { tickAnnouncements().catch((error) 
 server.on("error", (error) => logRuntime("fatal", error.stack || error.message));
 process.on("uncaughtException", (error) => { logRuntime("fatal", error.stack || error.message); process.exitCode = 1; });
 process.on("unhandledRejection", (error) => logRuntime("error", error && (error.stack || error.message) || error));
-server.listen(port, "127.0.0.1", () => { logRuntime("info", "service listening on http://127.0.0.1:" + port); console.log("[spotify] service listening on http://127.0.0.1:" + port); });
+server.listen(port, "127.0.0.1", () => {
+  // Native startup can precede this service. Ask its read-only OBS bridge for
+  // a fresh snapshot once listening; scene ownership deduplicates it.
+  if (!testMode && config().sceneAutomation?.enabled) runStreamerBotAction("Spotify - Scene Changed", {}).catch(error => logRuntime("warn", "Initial scene snapshot: " + error.message));
+  logRuntime("info", "service listening on http://127.0.0.1:" + port); console.log("[spotify] service listening on http://127.0.0.1:" + port); });
 function shutdown() { clearInterval(fadeTimer); clearInterval(announcementTimer); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 2000).unref(); }
 process.on("SIGTERM", shutdown); process.on("SIGINT", shutdown);

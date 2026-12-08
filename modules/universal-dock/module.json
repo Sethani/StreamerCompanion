@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "universal-dock",
   "name": "Universal Dock",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "description": "Use installed module controls and Help together inside OBS.",
   "author": "Sethani",
   "license": "MIT",
@@ -35,6 +35,6 @@
     "modules": {},
     "optionalModules": {},
     "capabilities": {},
-    "companion": ">=1.4.1"
+    "companion": ">=1.5.0"
   }
 }

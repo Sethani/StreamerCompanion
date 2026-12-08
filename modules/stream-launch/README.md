@@ -1,22 +1,26 @@
 # Stream Launch
 
-Start a guided stream launch using a saved OBS scene and Countdown, with optional Spotify music and an existing private follow-up action. Use **Go Live…** only when you intend to start a real stream.
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.9.0 or newer**. Other feature-specific requirements below still apply. Version 1.2.0 changes the native engine; import its updated six actions before configuring the optional Countdown step.
+
+Start a guided stream launch using a saved OBS scene, with optional Countdown, Spotify music and an existing private follow-up action. Use **Go Live…** only when you intend to start a real stream.
 
 ## Configure before launching
 
-1. Connect Streamer.bot to OBS and Companion's local WebSocket transport. Install/import [Countdown](../countdown/README.md) and [Universal Dock](../universal-dock/README.md). Spotify Music is optional; use Companion 1.3.0 or newer.
-2. Back up Streamer.bot, install Stream Launch from **Catalogue** and choose **Import into Streamer.bot…** from its expanded Installed row for the six supplied actions. Existing current imports need no reimport/restart for this guide patch.
+1. Connect Streamer.bot to OBS and Companion's local WebSocket transport. Install/import [Countdown](../countdown/README.md) only if you enable its step. Spotify Music is also optional.
+2. Back up Streamer.bot, install Stream Launch from **Catalogue** and choose **Import into Streamer.bot…** from its expanded Installed row for the six supplied actions. Version 1.2.0 updates the launch engine; reimport is required.
 3. Choose **Open controls**, or select Stream Launch in Universal Dock. Press **Load saved settings**, then **Check readiness / refresh scenes**. These controls read status/action availability; they do not start a stream, music or follow-up.
-4. Choose **Starting Soon scene**, Countdown seconds (1–86400 whole seconds) and Finished text. Check **Enable launch automation** when the intended settings are ready.
-5. Choose whether to **Start Spotify Music and its countdown fade**. Configure playlist/device/volumes/fade separately in [Spotify Music](../spotify/README.md).
+4. Choose **Starting Soon scene** and whether to **Start Countdown**. When enabled, set Countdown seconds (1–86400 whole seconds) and Finished text. Check **Enable launch automation** when the intended settings are ready.
+5. Choose whether to **Start Spotify Music and its timed fade**. Configure playlist/device/volumes/fade separately in [Spotify Music](../spotify/README.md).
 6. If needed, enable **Run an existing private announcement/bookkeeping action** and select its exact existing action name. Leave it off if you have none. Enable the online fallback only if you intend the behavior below.
 7. Press **Save launch settings**, then review readiness. Unsaved changes block Go Live. A missing enabled follow-up blocks launch before effects.
 
-Fresh profiles start disabled without a saved scene/follow-up/fallback. No background service or new OBS source is added. Countdown uses the existing [Universal Overlay](../universal-overlay/README.md) source and [Overlay Visibility](../source-modules/README.md) scene rules.
+Fresh profiles start disabled without a saved scene/follow-up/fallback. No background service or new OBS source is added. If enabled, Countdown can use its direct display or the existing [Universal Overlay](../universal-overlay/README.md) source and [Overlay Visibility](../source-modules/README.md) scene rules.
 
 ## What Go Live does
 
-Go Live requires explicit confirmation and saved ready settings. The native action selects/verifies the saved scene, starts Countdown, requests OBS streaming and waits up to 15 seconds for streaming confirmation. Only then does it request enabled Spotify playback/fading and the private follow-up. Spotify uses the countdown time remaining, sharing an existing scene-owned music session rather than restarting it unnecessarily.
+Go Live requires explicit confirmation and saved ready settings. The native action reads the current OBS program scene, keeps it if already selected, or requests the saved scene and allows up to 5 seconds for confirmation. It then starts Countdown if enabled, requests OBS streaming and waits up to 15 seconds for streaming confirmation. Only then does it request enabled Spotify playback/fading and the private follow-up. With Countdown enabled, Spotify uses the countdown time remaining, sharing an existing scene-owned music session rather than restarting it unnecessarily.
+
+With Countdown off, the duration instead sets the music fade window beginning when OBS confirms streaming. With both timed steps off, their fields are hidden and saved values retained. Older native imports cannot edit the new Countdown switch.
 
 OBS startup failure prevents Spotify/follow-up dispatch, although Countdown may remain running; inspect its controls. Once OBS is live, optional-step failure reports partial completion and does not stop the stream or blindly retry announcements. There is no automatic rollback of external effects. Inspect the failed module/action and actual stream before manually retrying.
 

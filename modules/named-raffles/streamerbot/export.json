@@ -1,0 +1,561 @@
+{
+  "meta": {
+    "name": "Named Raffles",
+    "author": "Sethani",
+    "version": "1.0.0",
+    "description": "Reusable manual and timed raffle rounds",
+    "autoRunAction": null,
+    "minimumVersion": null
+  },
+  "data": {
+    "actions": [
+      {
+        "id": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Engine",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "id": "16253c11-9dad-4c7f-be3d-85c0fcc95f12",
+            "weight": 0,
+            "type": 99999,
+            "parentId": null,
+            "enabled": true,
+            "index": 0,
+            "name": "Named raffle owner",
+            "description": "Independent rounds, durable draws and optional owned timer display",
+            "references": [
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Core.dll",
+              ".\\Newtonsoft.Json.dll"
+            ],
+            "sourceFile": "named-raffles-engine.cs",
+            "precompile": false,
+            "delayStart": false,
+            "saveResultToVariable": false,
+            "saveToVariable": ""
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "d0d79114-e626-4a48-b16e-80739e878676",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Initialize",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "2c5f80f6-1eac-4fd0-a753-6c1d418bfe2a",
+            "type": 706,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "initialize",
+            "autoType": false,
+            "id": "04f99b1a-28ef-4857-ae99-ca42022dbe8b",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "a2efee17-8d9d-41be-a387-bd8683654366",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "b4ca94b0-dd77-489b-9982-dc9d832c55f6",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Health",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "health",
+            "autoType": false,
+            "id": "0ef7e243-80a3-4599-9d2e-11964c56f8b2",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "b94d66b9-2642-4997-b950-5e45d9e403a3",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "28284d9b-2979-4640-b403-169b58dec510",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Upsert",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "upsert",
+            "autoType": false,
+            "id": "e0a49642-4341-4c6e-8953-f72727e46c75",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "ea798693-4da9-468b-97ca-28bd771f2ab1",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "d0f2873a-1b8a-43c6-849a-b08e4ce382cb",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Open",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "open",
+            "autoType": false,
+            "id": "a95a3b05-9e8b-4a0f-ade7-c6cdceb32daf",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "8ce72fc2-07a3-4687-b5cf-cd8be963c728",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "71d78c2a-938a-4627-a916-3ee7c9963a6c",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Close",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "close",
+            "autoType": false,
+            "id": "07f62d61-5cf4-469f-b702-04bd02256e89",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "a76918fe-ec23-4ed8-868c-5585d00a107e",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "def6fd0c-f5f4-40df-99c6-45be5f15ed72",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Draw",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "draw",
+            "autoType": false,
+            "id": "54887728-7e04-44d6-9aff-53ae0740fa41",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "d6f2f44e-a414-4b09-9ec2-5ccd9827d7c8",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "069ab3cb-4648-4a7a-a7a5-66e1d152292d",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Cancel",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "cancel",
+            "autoType": false,
+            "id": "de4f2f87-83e8-47be-95cb-7296b179d2b3",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "32a42fe9-e7dc-42ff-ab50-d6c5af308b78",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "992dfecf-0fb7-43ed-9227-61934d3365b9",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Delete",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "delete",
+            "autoType": false,
+            "id": "56043625-4e56-45a3-bc98-7b9cf1a3461e",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "06815e00-05ee-4a7d-a69b-98f3b3d35786",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "65670e06-c3d8-4eb9-902f-4295eb6cd81c",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Review",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "review",
+            "autoType": false,
+            "id": "cb6ee50f-3700-40d7-a115-5870095fa679",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "be133b61-c6ee-4a7f-845c-a863c8563792",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "730a0ee5-5729-4022-9ac0-90ee0292bb41",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Entry",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "9107e942-17ab-4596-840e-9bf956dff805",
+            "type": 401,
+            "commandId": "02d320b1-bdef-40df-ad5f-6976e8938cb9",
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "entry",
+            "autoType": false,
+            "id": "ebaff0f2-0abf-4ae2-b6dc-4f6ef0c50cb2",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "fdc945b4-243b-42e1-9ca5-b7735c1776c4",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "7da86f99-d0d8-49ff-bbc7-40f89b409f4a",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Tick",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "67517155-d4f2-45fe-8d26-d0e2a75d27a0",
+            "type": 701,
+            "timerId": "c9de1f30-d198-4b60-b510-15898a4155a9",
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "tick",
+            "autoType": false,
+            "id": "53f7289e-58d5-4545-b843-2ccc69ca3908",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "fcf49ad6-f1f5-4e95-ba17-291cfc57b0d1",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "b0df179a-1f0e-4693-bc40-551568c991ce",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Raffles - Enable Checker",
+        "group": "Named Raffles",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "raffleMode",
+            "value": "enable checker",
+            "autoType": false,
+            "id": "3457a583-33e5-472b-879c-dd7a3087d136",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "4f66a3ce-cceb-4f73-aba9-821f7535251b",
+            "runImmedately": true,
+            "id": "bca910fb-fef1-474f-841f-55609aebcde2",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      }
+    ],
+    "commands": [
+      {
+        "id": "02d320b1-bdef-40df-ad5f-6976e8938cb9",
+        "name": "Enter named raffle",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!join",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 0,
+        "userCooldown": 1,
+        "group": "Named Raffles",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": []
+      }
+    ],
+    "queues": [],
+    "timers": [
+      {
+        "id": "c9de1f30-d198-4b60-b510-15898a4155a9",
+        "name": "Named Raffles deadlines",
+        "enabled": true,
+        "repeat": true,
+        "interval": 2,
+        "randomInterval": false,
+        "upperInterval": 0,
+        "lines": 0,
+        "counter": 0
+      }
+    ],
+    "websocketServers": [],
+    "websocketClients": []
+  },
+  "version": 24,
+  "exportedFrom": "1.0.7",
+  "minimumVersion": "1.0.0-alpha.1"
+}

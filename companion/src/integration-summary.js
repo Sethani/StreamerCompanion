@@ -22,6 +22,7 @@ function summarize(manifest) {
     setup: (manifest.ui?.externalSetup || []).map(e => ({ id: e.id, name: e.name, required: e.required })),
     legacyRequired: manifest.ui?.dependencies || [], legacyOptional: manifest.ui?.optionalDependencies || []
   };
+  if (manifest.features) summary.features = manifest.features.map(feature => ({ id: feature.id, name: feature.name }));
   validateSummary(summary);
   return summary;
 }
@@ -31,6 +32,7 @@ function validateSummary(summary) {
   if (!summary || summary.schemaVersion !== 1) fail();
   for (const key of ['legacyRequired', 'legacyOptional']) if (!Array.isArray(summary[key]) || summary[key].length > 100 || summary[key].some(id => !validId(id))) fail();
   if (!Array.isArray(summary.setup) || summary.setup.length > 100 || summary.setup.some(e => !e || !validId(e.id) || !label(e.name) || typeof e.required !== 'boolean')) fail();
+  if (summary.features !== undefined && (!Array.isArray(summary.features) || summary.features.length > 30 || new Set(summary.features.map(feature => feature?.id)).size !== summary.features.length || summary.features.some(feature => !feature || !validId(feature.id) || !label(feature.name) || Object.keys(feature).some(key => !['id', 'name'].includes(key))))) fail();
   if (summary.phoneDeck !== null) {
     const p = summary.phoneDeck;
     if (!p || !['service', 'streamerbot'].includes(p.transport) || !Array.isArray(p.controls) || p.controls.length > 100) fail();
@@ -95,6 +97,7 @@ function describe(manifest = {}, context = {}, fromCatalog = false) {
     host: { range: manifest.dependencies?.companion || 'Not specified', compatible: manifest.dependencies?.companion ? semver.satisfies(context.version, manifest.dependencies.companion) : null },
     required: [...required].map(([id, range]) => relation(id, range)), optional: [...optionalRows.values()].sort((a, b) => a.name.localeCompare(b.name)),
     external: [...external.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    features: summary?.features || [],
     phoneDeck: summary?.phoneDeck || null, summaryKnown: Boolean(summary), unknownPhoneDeck,
     phoneDeckBase: manifest.id === 'phone-deck'
   };

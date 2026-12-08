@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "sound-player",
   "name": "Sound Player",
-  "version": "1.1.1",
+  "version": "1.3.0",
   "description": "Play sound effects and weighted sound pools with shared volume and phone controls.",
   "author": "Sethani",
   "license": "MIT",
@@ -26,15 +26,14 @@
     "importFile": "streamerbot/sound-player.sb"
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.1.1"
-    },
+    "modules": {},
     "optionalModules": {
       "source-modules": "^1.1.0",
-      "universal-overlay": "^1.1.0"
+      "universal-overlay": "^1.1.0",
+      "universal-dock": "^1.1.1"
     },
     "capabilities": {},
-    "companion": ">=1.4.0"
+    "companion": ">=1.10.0"
   },
   "web": {
     "root": "web",
@@ -68,12 +67,12 @@
       "Sound Player - Renderer"
     ],
     "dependencies": [
-      "universal-dock",
       "streamerbot-websocket"
     ],
     "optionalDependencies": [
       "source-modules",
-      "universal-overlay"
+      "universal-overlay",
+      "universal-dock"
     ],
     "settings": [
       "sounds",
@@ -284,5 +283,125 @@
         }
       ]
     }
-  }
+  },
+  "features": [
+    {
+      "id": "editor",
+      "name": "Sound library editor"
+    },
+    {
+      "id": "initialize",
+      "name": "Sound: Initialize",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Sound: Health",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Health"
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Sound: Configure",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Configure"
+        ]
+      }
+    },
+    {
+      "id": "stop-recovery",
+      "name": "Sound: Stop",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Stop"
+        ]
+      }
+    },
+    {
+      "id": "volume",
+      "name": "Sound: Set Volume",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Set Volume"
+        ]
+      }
+    },
+    {
+      "id": "renderer",
+      "name": "Sound: Renderer",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "play",
+      "name": "Sound: Play",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Play",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "pool",
+      "name": "Sound: Play Pool",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Play Pool",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "assigned",
+      "name": "Sound: Play Assigned",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Play Assigned",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "adapter",
+      "name": "Sound: Trigger Adapter",
+      "streamerbot": true,
+      "actions": {
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Trigger Adapter",
+          "Sound Player - Renderer"
+        ]
+      }
+    }
+  ]
 }

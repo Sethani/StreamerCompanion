@@ -1,6 +1,14 @@
 # Live Chatbox
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.8.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Show incoming Twitch and YouTube chat in OBS, with moderation updates, optional pronouns and PluralMind member names/colours. Live Chatbox sends no outgoing chat; use [Bot Chat Routing](../chat-routing/README.md) for that.
+
+## Independent features
+
+Settings, saved designs and the direct renderer need only the local service. Twitch and YouTube input readiness are reported separately: the platform must be selected and Streamer.bot must accept the live subscription. This does not verify its account connection or prove a message was received. With both platforms off, settings show **No chat platforms selected**.
+
+Pronouns and PluralMind are optional remote enrichment. Messages arrive immediately even when those lookups fail; these services are not required for ordinary text or emotes. No incoming feed is required to edit saved chatbox designs. Universal Dock, Chat Routing, Chat Archive, Phone Deck and OBS are not settings dependencies. The direct URL can be opened in an ordinary browser.
 
 ## Connect live chat
 
@@ -42,6 +50,8 @@ The Izzy stream-chat layout supports bubbles, fonts, timestamps, badges, emotes,
 [Phone Deck](../phone-deck/README.md) optionally provides the **Live Chatbox connection** status widget. Add it in the deck editor; no card is created automatically. It reports the service's Streamer.bot socket/subscription and enabled platforms, not platform authentication or actual delivery. It exposes no viewer identities, messages, credentials or history and does not open an extra chat connection.
 
 Known pronouns and PluralMind profiles are reused immediately from a bounded memory-only cache. Repeat messages with fresh cached profiles bypass the enrichment wait; cold or stale lookups can still use your configured short wait. Expired profiles refresh in the background, unchanged results do not replace messages, and temporary lookup failures retain the last known value. A successful empty/404 result clears removed profile data. Restarting the service or saving connection settings clears this cache. It does not persist viewer profiles or track a stream boundary.
+
+Primary and optional alternate pronoun sets use the provider’s current API. Distinct sets combine in preference order: They/Them + She/Her displays **They/She**; She/Her alone stays **She/Her**. PluralMind member-specific pronouns keep their own wording and take priority. Existing Archive user profiles pick up the combined label when that person chats again; no bulk historical lookup is performed.
 
 PluralMind proxy cleanup preserves emote images and adjusts their positions in the cleaned text. Pronoun-only updates preserve existing message/emote elements.
 

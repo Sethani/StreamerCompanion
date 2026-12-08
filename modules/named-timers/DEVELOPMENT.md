@@ -13,3 +13,7 @@ The export includes inert `Named Timers - Queue Language`, `Named Timers - Check
 The forthcoming Redeem Checklist migration will delegate language redemptions to these actions and remove language/checklist coupling from the old checker. Until that coordinated handoff, the installed redemption router/checker continues to own live language rewards. The public export contains no reward ID, redemption record, viewer name, checklist backlog or old port-3124 callback.
 
 Imports preserve unknown `timer_end_*` titles, inactive values, `managedLanguageRedemptionsJson`, `managedLanguageActive` and the schema-1 public envelope. No installed global values are bundled. The old disabled `Speak_Dutch`, `Speak_German` and `Speak_French` wrappers remain private; their reward IDs and the French local reference-file launch are not exported. The old Node countdown/Spotify clock is a separate feature and is not included.
+
+## Owned timer protocol 1 (1.1)
+
+Set/Clear Owned Timer use timerOwner, timerRunId, timerStartedAtMs, timerEndAtMs and timerTitle. State is namedTimers.owned.v1; public payload advertises ownedTimersProtocol=1 and ownedTimers receipts. Absolute bounds, monotonic owner generation, immutable end per run and cleared-run tombstones prevent stale extension/clear. At most 64 owners; entries are never automatically evicted. Expiry is silent. Ordinary timer_end globals, language queue and existing Phone Deck declarations/revisions are unchanged.

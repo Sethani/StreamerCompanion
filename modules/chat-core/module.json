@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "chat-core",
   "name": "Live Chatbox",
-  "version": "1.4.1",
+  "version": "1.6.0",
   "description": "Show Twitch and YouTube chat with moderation, pronouns and PluralMind member details.",
   "author": "Sethani",
   "license": "MIT",
@@ -11,14 +11,14 @@
     "requiredActions": []
   },
   "dependencies": {
-    "modules": {
+    "modules": {},
+    "optionalModules": {
       "universal-dock": "^1.0.0"
     },
-    "optionalModules": {},
     "capabilities": {
       "embedded-node": "required"
     },
-    "companion": ">=1.3.1"
+    "companion": ">=1.8.0"
   },
   "service": {
     "apiVersion": 1,
@@ -41,10 +41,10 @@
     "ownership": "node",
     "overlays": [],
     "actions": [],
-    "dependencies": [
+    "dependencies": [],
+    "optionalDependencies": [
       "universal-dock"
     ],
-    "optionalDependencies": [],
     "settings": [
       "enabled",
       "streamerBotUrl",
@@ -115,5 +115,33 @@
       }
     ]
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "settings",
+      "name": "Chat settings and saved designs",
+      "service": true
+    },
+    {
+      "id": "display",
+      "name": "Direct chatbox renderer",
+      "service": true
+    },
+    {
+      "id": "twitch",
+      "name": "Live Twitch input",
+      "service": true,
+      "health": [
+        "twitchReady"
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "Live YouTube input",
+      "service": true,
+      "health": [
+        "youtubeReady"
+      ]
+    }
+  ]
 }

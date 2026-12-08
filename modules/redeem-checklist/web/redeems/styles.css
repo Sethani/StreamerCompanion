@@ -27,3 +27,5 @@ dialog form { display: grid; gap: 12px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 7px; }
 #feedback { min-height: 18px; color: #91aaa3; }
 @media (max-width: 480px) { .item { grid-template-columns: 1fr; } .actions { justify-content: flex-end; } }
+
+#local-form{display:grid;gap:12px}#local-form label{display:grid;gap:5px}#local-form input,#local-form textarea,#local-form select{font:inherit;box-sizing:border-box;width:100%;max-width:100%;padding:9px;background:#182131;color:inherit;border:1px solid #65748b;border-radius:6px}#local-form textarea{min-height:75px}#local-form button{justify-self:start}

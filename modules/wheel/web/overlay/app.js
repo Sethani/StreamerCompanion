@@ -1,7 +1,6 @@
 const overlay = document.getElementById("overlay");
 const canvas = document.getElementById("wheel");
 const resultEl = document.getElementById("result");
-const resultSound = document.getElementById("result-sound");
 const ctx = canvas.getContext("2d");
 const transport = window.StreamingTransport.create();
 let colors = ["#e85d75", "#f39c35", "#f3d34a", "#58b368", "#3aa7a3", "#4682d9", "#8f63d9", "#d760b8"];
@@ -10,7 +9,7 @@ let entries = [];
 let activeSpinId = null;
 let animationFrame = null;
 let previousRotation = 0;
-let soundedSpinId = null;
+let soundedSpinId = null, observedState=false, observedSpin=null, soundEligible=null, soundProtocol=false;
 let refreshTimer = null;
 
 function easeOutCubic(value) {
@@ -116,11 +115,9 @@ function getTargetRotation(spin) {
 }
 
 function setOverlayStatus(status) { overlay.className = `overlay ${status}`; }
-function playResultSound(spinId) {
-  if (!resultSound || soundedSpinId === spinId) return;
-  soundedSpinId = spinId;
-  resultSound.currentTime = 0;
-  resultSound.play().catch(() => {});
+async function playResultSound(spinId) {
+  if(soundedSpinId===spinId||soundEligible!==spinId||!soundProtocol)return;
+  soundedSpinId=spinId;try{const response=await fetch('/api/public/modules',{cache:'no-store'});if(!response.ok)return;const registry=await response.json();const sound=registry.modules?.find(m=>m.packageId==='wheel')?.features?.find(f=>f.id==='sound');if(sound?.available!==true)return;await transport.execute('wheel','Result Sound',{spinId});}catch{};
 }
 
 function animateSpin(spin, serverTimeMs) {
@@ -154,6 +151,9 @@ async function refreshState() {
     const envelope = transport.getState("wheel");
     if (!envelope?.payload) throw new Error("Wheel state unavailable");
     const state = { ...envelope.payload, serverTimeMs: Date.now() };
+    const incoming=state.currentSpin?.id||null;
+    if(incoming!==observedSpin)soundEligible=observedState&&state.currentSpin?.resultSound?.enabled===true&&state.currentSpin.resultSound.id&&Date.now()<Number(state.currentSpin.endTimeMs)?incoming:null;
+    observedState=true;observedSpin=incoming;soundProtocol=state.optionalEffectsProtocol===1;
     if (state.currentSpin) state.status = Date.now() >= Number(state.currentSpin.hideTimeMs) ? "idle" : Date.now() >= Number(state.currentSpin.endTimeMs) ? "result" : "spinning";
     if (state.status === "idle") state.currentSpin = null;
     applyAppearance(state);
@@ -164,6 +164,7 @@ async function refreshState() {
     else if (state.status === "result" && state.currentSpin) { resultEl.textContent = state.currentSpin.result; setOverlayStatus("result"); playResultSound(state.currentSpin.id); nextRefreshMs = 500; }
     else if (state.status === "spinning") nextRefreshMs = 250;
   } catch {
+    observedState=false;observedSpin=null;soundEligible=null;
     setOverlayStatus("idle");
   } finally {
     refreshTimer = window.setTimeout(refreshState, nextRefreshMs);

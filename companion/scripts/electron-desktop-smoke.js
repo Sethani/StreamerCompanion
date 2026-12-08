@@ -126,7 +126,10 @@ async function main() {
     await execute("[...document.querySelectorAll('#modules .actions button')].find(b=>b.textContent===" + JSON.stringify(label) + ").click()");
   }
   await click("Start");
-  await waitFor(() => execute("document.querySelector('#modules .badges').textContent.includes('running')"), "service Start through IPC");
+  await waitFor(async () => {
+    const state = await desktop.host.services.get("desktop-fixture").state();
+    return state.status === "running" && await execute("document.querySelector('#modules .badges').textContent === 'Ready'");
+  }, "service Start through IPC and normal Ready status");
   await click("Settings");
   await waitFor(() => opened.length === 1, "generic settings handler");
   assert.equal(opened[0], "http://127.0.0.1:" + servicePort + "/settings");
@@ -142,7 +145,7 @@ async function main() {
   await execute("window.confirm = () => true; document.querySelector('#catalog-check').click()");
   await waitFor(() => execute("document.querySelector('#catalog .badges')?.textContent === 'Update available'"), "catalogue update comparison");
   await execute("document.querySelector('#catalog .quick button').click()");
-  await waitFor(() => execute("document.querySelector('#modules .row-toggle').textContent.includes('1.1.0')"), "confirmed catalogue update through sandboxed IPC");
+  await waitFor(() => desktop.host.registry.readManifest("desktop-fixture").version === "1.1.0", "confirmed catalogue update through sandboxed IPC");
   await waitFor(async () => !desktop.host.installing && await execute("document.querySelector('#feedback').textContent.includes('Installed Smoke fixture 1.1.0')"), "catalogue operation completion before picker installation");
   assert.equal(desktop.host.registry.readManifest("desktop-fixture").version, "1.1.0");
   const upgrade = fixture("1.2.0");
@@ -154,7 +157,7 @@ async function main() {
   zip.writeZip(packageFile);
   electron.dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [packageFile] });
   await execute("document.querySelector('#install').click()");
-  await waitFor(() => execute("document.querySelector('#modules .row-toggle').textContent.includes('1.2.0')"), "hot installation UI refresh");
+  await waitFor(async () => desktop.host.registry.readManifest("desktop-fixture").version === "1.2.0" && await execute("document.querySelector('#modules .row-toggle').textContent === 'Smoke fixture'"), "hot installation and compact module heading");
   await waitFor(async () => !desktop.host.installing && await execute("document.querySelector('#feedback').textContent === 'Module package installed and checked.'"), "picker installation completion");
   assert.equal(desktop.host.registry.readManifest("desktop-fixture").version, "1.2.0");
   assert.equal((await desktop.host.services.get("desktop-fixture").state()).status, "running");
@@ -163,7 +166,10 @@ async function main() {
   assert.equal(await execute("document.querySelector('#modules details').open"), true, "Periodic refresh should preserve log expansion");
   assert.deepEqual(errors, [], "Renderer/preload errors");
   await click("Stop");
-  await waitFor(() => execute("document.querySelector('#modules .badges').textContent.includes('stopped')"), "service Stop through IPC");
+  await waitFor(async () => {
+    const state = await desktop.host.services.get("desktop-fixture").state();
+    return state.status === "stopped" && await execute("document.querySelector('#modules .badges').textContent === 'Stopped'");
+  }, "service Stop through IPC and normal Stopped status");
   await click("Start");
   await waitFor(() => desktop.host.services.get("desktop-fixture").status === "running", "start before quit cleanup check");
   await new Promise((resolve) => websocket.close(resolve));

@@ -35,6 +35,11 @@ class CompanionRegistry {
     if (!Array.isArray(manifest.streamerbot && manifest.streamerbot.requiredActions)) {
       throw new Error("Module requiredActions must be an array.");
     }
+    for (const key of ['requiredActions', 'optionalActions']) {
+      const names = manifest.streamerbot[key];
+      if (names !== undefined && (!Array.isArray(names) || names.some(name => typeof name !== 'string' || !name.trim() || name.length > 200) || new Set(names).size !== names.length)) throw new Error('Invalid module ' + key + '.');
+    }
+    require('./feature-availability').validateFeatures(manifest);
     if (manifest.documentation !== undefined) validateRelativeFile(manifest.documentation, "Module documentation");
     if (manifest.ui?.externalSetup !== undefined) validateSummary({ schemaVersion: 1, phoneDeck: null, setup: manifest.ui.externalSetup, legacyRequired: [], legacyOptional: [] });
     if (manifest.developerDocumentation !== undefined) {
@@ -174,10 +179,11 @@ class CompanionRegistry {
   }
 
   async refresh() {
-    let actions = [];
+    let actions = [], actionInventory = [];
     let streamerBot = { connected: false, error: "Streamer.bot WebSocket is unavailable." };
     try {
-      actions = await getActions(this.streamerBotUrl);
+      actionInventory = await getActions(this.streamerBotUrl, 2500, true);
+      actions = actionInventory.map(item => item.name);
       streamerBot = { connected: true, error: "" };
     } catch (error) {
       streamerBot.error = error.message;
@@ -201,6 +207,7 @@ class CompanionRegistry {
         error: error || "",
         missingActions,
         requiredActions: required,
+        actionStatus: actionInventory.filter(item => [...required, ...(manifest.streamerbot.optionalActions || [])].includes(item.name)),
         hasImport: Boolean(importFile && fs.existsSync(importFile)),
         hasDocumentation: Boolean(documentationFile && fs.existsSync(documentationFile))
       };

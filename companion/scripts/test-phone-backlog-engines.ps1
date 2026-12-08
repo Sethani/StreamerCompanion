@@ -16,7 +16,7 @@ public class FakeCPH{
  public void SetArgument(string key,object value){Arguments[key]=value;}public void WebsocketBroadcastJson(string s){Broadcasts.Add(s);}
  public bool TwitchRedemptionCancel(string reward,string id){return Resolve();}public bool TwitchRedemptionFulfill(string reward,string id){return Resolve();}
  bool Resolve(){Effects++;if(ThrowResolve)throw new Exception("Synthetic uncertain response");return !Reject;}
- public void LogError(string text){}public void LogInfo(string text){}
+ public bool RunAction(string name,bool immediate){throw new Exception("Unexpected action in phone backlog fixture: "+name);} public void LogError(string text){}public void LogInfo(string text){}
 }
 public static class Tests{
  static void Check(bool v,string text){if(!v)throw new Exception(text);}

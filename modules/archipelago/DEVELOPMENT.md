@@ -87,3 +87,7 @@ Save-file restoration and operational updates are excluded from stream activity.
 ## Immediate overlay switch
 
 The Enable overlay / Disable overlay button at the top of Settings saves immediately, including when Controller is offline. It retains the selected room, slot choices and display options, and keeps unsaved form edits. Disable hides the complete overlay, including waiting/error messages, and clears any active synthetic test. It does not change Source Modules scene rules; if you hid Archipelago there, allow it there when you want it visible again. The renderer no longer loads the dark settings stylesheet, and its panel has no background fill, shadow or backdrop blur.
+
+## Independent saved choices in 1.2
+
+Companion>=1.8 evaluates service-only settings/direct rows and selected live-data health fields; optional aggregate packages are separate. The existing roomId may be saved when absent from the current room inventory so restart/outage cannot block connection/display edits. A new roomId must still be in the reported inventory. Missing selected rooms/slots stay in the editor; remote room actions also require connected status. Health is read-only and reports hasSelectedSlots without room/slot identity. New generation resets remain unchanged. No native/card/private-schema change.

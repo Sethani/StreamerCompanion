@@ -1,0 +1,38 @@
+using System;using System.Linq;using System.Collections.Generic;using Newtonsoft.Json.Linq;
+namespace ListenerHarness {
+public class FakeCPH {
+ public const string Device="{0.0.0.00000000}.{11111111-1111-1111-1111-111111111111}";
+ public Dictionary<string,string> Globals=new Dictionary<string,string>();public List<string> Calls=new List<string>();public Dictionary<string,JArray> Filters=new Dictionary<string,JArray>{{"Game",new JArray()},{"Discord",new JArray()},{"Mic",new JArray()}};public JArray Devices=new JArray(new JObject{{"id",Device},{"name","Synthetic speakers"}});public bool Plugin=true,FailSilence,ThrowCreateAfter;public int Creates;public Dictionary<string,JObject> Tracks=new Dictionary<string,JObject>();public Dictionary<string,bool> Muted=new Dictionary<string,bool>{{"Game",false},{"Discord",true},{"Mic",false}};
+ public bool ObsIsConnected(){return true;}public T GetGlobalVar<T>(string key,bool persist){return Globals.ContainsKey(key)?(T)(object)Globals[key]:default(T);}public void SetGlobalVar(string key,object value,bool persist){Globals[key]=value.ToString();}public void WebsocketBroadcastJson(string json){}public void LogError(string text){}
+ public string ObsSendRaw(string type,string json,int connection){Calls.Add(type);var d=JObject.Parse(json);var r=new JObject();string name=(string)d["sourceName"]??(string)d["inputName"];
+ switch(type){case "GetInputList":r["inputs"]=new JArray(Filters.Keys.Select(n=>new JObject{{"inputName",n},{"inputKind",n=="Mic"?"wasapi_input_capture":n=="Loopback"?"wasapi_output_capture":"ffmpeg_source"}}));break;
+ case "GetInputMute":r["inputMuted"]=Muted[name];break;
+ case "SetSourceFilterEnabled":var enabledFilter=(JObject)Filters[name].Single(f=>(string)f["filterName"]==(string)d["filterName"]);if((int?)enabledFilter["filterSettings"]?["mute"]!=0)throw new Exception("Unsafe enable while mute-linked");enabledFilter["filterEnabled"]=d["filterEnabled"];break;
+ case "GetInputSettings":r["inputSettings"]=new JObject{{"device_id",name=="Loopback"?Device:"other"}};break;
+ case "GetInputAudioTracks":var tracks=new JObject();for(int i=1;i<=6;i++)tracks[i.ToString()]=i<=2;r["inputAudioTracks"]=Tracks.ContainsKey(name)?Tracks[name].DeepClone():tracks;break;
+ case "SetInputAudioTracks":Tracks[name]=(JObject)d["inputAudioTracks"].DeepClone();break;
+ case "GetSourceFilterDefaultSettings":if(!Plugin)throw new Exception("Plugin unavailable");r["defaultFilterSettings"]=new JObject();break;
+ case "GetSourceFilterList":r["filters"]=Filters[name].DeepClone();break;
+ case "GetSourceFilter":r=(JObject)Filters[name].Single(f=>(string)f["filterName"]==(string)d["filterName"]).DeepClone();break;
+ case "CreateSourceFilter":Creates++;if((int?)d["filterSettings"]?["mute"]==2)Muted[name]=false;Filters[name].Add(new JObject{{"filterName",d["filterName"]},{"filterKind",d["filterKind"]},{"filterEnabled",true},{"filterSettings",d["filterSettings"].DeepClone()}});if(ThrowCreateAfter){ThrowCreateAfter=false;throw new Exception("Lost create reply");}break;
+ case "SetSourceFilterSettings":if(FailSilence&&(double?)d["filterSettings"]?["volume"]==0)throw new Exception("Silence rejected");var filter=(JObject)Filters[name].Single(f=>(string)f["filterName"]==(string)d["filterName"]);foreach(var p in ((JObject)d["filterSettings"]).Properties())filter["filterSettings"][p.Name]=p.Value.DeepClone();if((int?)d["filterSettings"]?["mute"]==2&&(bool?)filter["filterEnabled"]==true&&Muted[name])Muted[name]=false;filter["filterSettings"]["deviceName"]="Resolved speaker name";filter["filterSettings"]["volume"]=(double)filter["filterSettings"]["volume"];break;
+ default:throw new Exception("Unexpected OBS request: "+type);
+ }return new JObject{{"requestStatus",new JObject{{"result",true}}},{"responseData",r}}.ToString();}
+}
+public static class Tests {
+ static void Check(bool b,string why){if(!b)throw new Exception(why);}static JObject State(FakeCPH f){return (JObject)JObject.Parse(f.Globals["portable.audioRouting.state"])["payload"];}
+ static JObject Config(bool enabled=true){return new JObject{{"version",2},{"gameAudioVodSafe",true},{"sourceRouting",new JObject{{"Game","game"}}},{"listener",new JObject{{"enabled",enabled},{"deviceId",FakeCPH.Device},{"volume",60},{"sources",new JArray("Game","Discord")}}}};}
+ static void Run(FakeCPH f,string mode,JObject c=null){var args=new Dictionary<string,object>{{"audioRoutingMode",mode},{"requestId",Guid.NewGuid().ToString()}};if(c!=null)args["configJson"]=c.ToString();new Native.CPHInline{CPH=f,args=args}.Execute();}
+ static double Volume(FakeCPH f,string name){return (double)f.Filters[name][0]["filterSettings"]["volume"];}
+ public static void RunAll(){
+ foreach(bool missingPlugin in new[]{true,false}){var independent=new FakeCPH{Plugin=!missingPlugin};if(!missingPlugin)independent.Devices=new JArray();var config=Config();config["sourceRouting"]["Game"]="liveOnly";Run(independent,"apply",config);Check((string)State(independent)["operation"]["status"]=="ok"&&independent.Tracks.ContainsKey("Game")&&(bool)independent.Tracks["Game"]["2"]==false,"Missing listener plugin/device blocked track routing");Check(independent.Creates==0&&!independent.Calls.Contains("SetSourceFilterSettings"),"Ordinary routing applied listener output");}
+ var f=new FakeCPH();Run(f,"initialize");Check(f.Creates==0,"Initialize created output");Run(f,"save",Config());Check(f.Creates==0,"Save created output");Run(f,"listener-apply",Config());Check(f.Creates==2&&f.Filters["Mic"].Count==0,"Exclusions/creation");Check(f.Muted["Discord"],"Initially muted source was unmuted by filter creation");Check(Volume(f,"Game")==60&&(bool)f.Filters["Game"][0]["filterSettings"]["linked"]==false,"Volume linked");Run(f,"refresh");Check(f.Creates==2,"Refresh replay");Run(f,"listener-apply",Config(false));Check(Volume(f,"Game")==0&&Volume(f,"Discord")==0,"Disable failed");Run(f,"listener-apply",Config());Check(f.Creates==2&&Volume(f,"Game")==60,"Enable duplicated");f.Devices=new JArray();Run(f,"listener-apply",Config());Check(Volume(f,"Game")==0&&(string)State(f)["operation"]["status"]=="error","Missing device failed open");Check(!f.Calls.Any(c=>new[]{"SetInputAudioTracks","SetInputMute","SetInputVolume","SetInputAudioMonitorType"}.Contains(c)),"Changed unrelated OBS fields");
+ var conflict=new FakeCPH();conflict.Filters["Game"].Add(new JObject{{"filterName","Companion - Listener mix"},{"filterKind","audio_monitor"},{"filterSettings",new JObject{{"volume",42}}}});Run(conflict,"listener-apply",Config());Check(Volume(conflict,"Game")==42&&(string)State(conflict)["operation"]["status"]=="partial","Foreign filter overwritten");
+ var missing=new FakeCPH();missing.Filters.Remove("Discord");Run(missing,"listener-apply",Config());Check(((JArray)State(missing)["results"]).Any(r=>(string)r["status"]=="skipped"),"Missing source not reported");
+ var lost=new FakeCPH{ThrowCreateAfter=true};Run(lost,"listener-apply",Config());Check(lost.Creates==2&&Volume(lost,"Game")==0,"Unconfirmed create enabled");Run(lost,"listener-apply",Config());Check(lost.Creates==2&&Volume(lost,"Game")==60,"Create recovery duplicated");
+ var stop=new FakeCPH();Run(stop,"listener-apply",Config());stop.FailSilence=true;Run(stop,"listener-apply",Config());Check((string)State(stop)["operation"]["status"]=="partial"&&stop.Creates==2,"Failed silence did not stop enabling");
+ var loop=new FakeCPH();loop.Filters["Loopback"]=new JArray();Run(loop,"listener-apply",Config());Check(loop.Creates==0&&(string)State(loop)["operation"]["status"]=="error","Feedback accepted");
+ var absent=new FakeCPH{Plugin=false};Run(absent,"listener-apply",Config());Check(absent.Creates==0&&(string)State(absent)["operation"]["status"]=="error","Missing plugin accepted");
+ }
+}}
+

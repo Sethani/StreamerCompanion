@@ -237,6 +237,80 @@
           }
         ],
         "collapsedGroups": []
+      },
+      {
+        "id": "a05ba44b-ce9c-4154-862b-762857a17a25",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Audio Routing - Apply Listener",
+        "group": "Audio Routing",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "audioRoutingMode",
+            "value": "listener-apply",
+            "autoType": false,
+            "id": "dbb757cc-d5bf-48a7-8744-7faa3f686f28",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a479380a-07b0-4736-b116-b661f80ffed1",
+            "runImmedately": true,
+            "id": "b48a5557-6661-43fa-84bd-4608e3a08548",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "9d1d57d9-df41-4b09-ab8f-6b26f2e8b1c0",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Audio Routing - Toggle Listener",
+        "group": "Audio Routing",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "audioRoutingMode",
+            "value": "listener-toggle",
+            "autoType": false,
+            "id": "87d1cccf-51ed-4889-bc8b-7139268fb4ed",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a479380a-07b0-4736-b116-b661f80ffed1",
+            "runImmedately": true,
+            "id": "43a75ce7-ae15-4d1d-bf82-4dd7b71ef7c6",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
       }
     ],
     "queues": [],

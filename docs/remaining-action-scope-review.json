@@ -1,0 +1,196 @@
+{
+  "operations": [
+    {
+      "module": "audio-routing",
+      "action": "Audio Routing - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "cameras",
+      "action": "Cameras - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "cameras",
+      "action": "Cameras - Health",
+      "scope": "operation-health"
+    },
+    {
+      "module": "cameras",
+      "action": "Cameras - Observe OBS",
+      "scope": "operation-observe-obs"
+    },
+    {
+      "module": "countdown",
+      "action": "Countdown - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "countdown",
+      "action": "Countdown - Health",
+      "scope": "operation-health"
+    },
+    {
+      "module": "named-timers",
+      "action": "Named Timers - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "reactive",
+      "action": "Reactive Guests - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "reactive",
+      "action": "Reactive Guests - Assign Camera2",
+      "scope": "operation-assign-camera2"
+    },
+    {
+      "module": "reactive",
+      "action": "Reactive Guests - Health",
+      "scope": "operation-health"
+    },
+    {
+      "module": "scene-bindings",
+      "action": "Scene Links - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "shoutout-clips",
+      "action": "Shoutout Clips - Configure",
+      "scope": "operation-configure"
+    },
+    {
+      "module": "stream-launch",
+      "action": "Stream - Initialize Launch",
+      "scope": "operation-initialize-launch"
+    },
+    {
+      "module": "video",
+      "action": "Video - Configure",
+      "scope": "operation-configure"
+    },
+    {
+      "module": "video",
+      "action": "Video - Health",
+      "scope": "operation-health"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Health",
+      "scope": "operation-health"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Configure",
+      "scope": "operation-configure"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Upsert",
+      "scope": "operation-upsert"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Delete",
+      "scope": "operation-delete"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Reset Session",
+      "scope": "operation-reset-session"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Test",
+      "scope": "operation-test"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Upsert Rule",
+      "scope": "operation-upsert-rule"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Delete Rule",
+      "scope": "operation-delete-rule"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Test Rule",
+      "scope": "operation-test-rule"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Reset Rules",
+      "scope": "operation-reset-rules"
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk Ons - Check Rules",
+      "scope": "operation-check-rules"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Initialize",
+      "scope": "operation-initialize"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Configure",
+      "scope": "operation-configure"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Health",
+      "scope": "operation-health"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Upsert Binding",
+      "scope": "operation-upsert-binding"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Delete Binding",
+      "scope": "operation-delete-binding"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Enable Binding",
+      "scope": "operation-enable-binding"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Disable Binding",
+      "scope": "operation-disable-binding"
+    },
+    {
+      "module": "wheel",
+      "action": "Wheel - Binding Health",
+      "scope": "operation-binding-health"
+    }
+  ],
+  "retainedLegacyGates": [
+    {
+      "module": "brb-rotation",
+      "action": "BRB - Command Start",
+      "reason": "Native chat-command adapter; the Companion Start button dispatches BRB - Start. Retain the conservative browser gate for the command adapter; selected-source native start/permission guards remain authoritative."
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk-on Sound - Play",
+      "reason": "Retained native compatibility wrapper outside the Walk Ons browser transport prefix. Delegates to Sound Player, never a local fallback. No new browser dispatch route."
+    },
+    {
+      "module": "walk-ons",
+      "action": "Walk-on Sound - Stop",
+      "reason": "Retained native compatibility wrapper outside the Walk Ons browser transport prefix. Delegates to Sound Player Stop, not the Walk Ons Engine. Actual Sound Stop already has an independent tested browser/Phone scope; no new legacy browser dispatch route."
+    }
+  ]
+}

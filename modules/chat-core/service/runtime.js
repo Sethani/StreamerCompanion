@@ -2,6 +2,7 @@
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), crypto = require('node:crypto');
 const pluralmind = require('./pluralmind.cjs');
 const chatboxOptions = require('./chatbox-options');
+const pronounFormat = require('./pronouns');
 const appearanceKeys = new Set(('direction background bubble_color text_color msg_color announcement_color announcement_bg_color highlight_color highlight_bg_color default_color pastel bubble_border_color cmdprefix bots timestamp timestamp_locale bubbles bubble_border_radius bubble_border_size fade_duration max_messages pronouns highlights announcements badges badges_left emote_size fontfamily fontsize pluralmind chat_core_delay_ms sb_twitch sb_youtube').split(' '));
 const defaults = { enabled: true, streamerBotUrl: 'ws://127.0.0.1:8080/', twitch: true, youtube: true, pronouns: true, pluralmind: true, appearance: '' };
 const text = (value, max = 200) => String(value ?? '').slice(0,max);
@@ -91,7 +92,7 @@ function createService(options = {}) {
     for (const client of clients) { if (client.writableLength > 262144) { client.destroy();clients.delete(client);continue; } try { client.write(frame); } catch (_) { clients.delete(client); } }
   }
   function prune() { const cutoff = now() - 10*60000; for (const [id,item] of recent) if (item.at < cutoff) recent.delete(id); while (recent.size > 2000) recent.delete(recent.keys().next().value); }
-  function status() { return { ...state, enabled: config.enabled, eventClients: clients.size }; }
+  function status() { return { ...state, enabled: config.enabled, twitch: config.twitch, youtube: config.youtube, twitchReady: config.enabled && config.twitch && state.connected && state.subscribed, youtubeReady: config.enabled && config.youtube && state.connected && state.subscribed, eventClients: clients.size }; }
   function profile(key){const entry=profiles.get(key);if(entry){profiles.delete(key);profiles.set(key,entry);}return entry;}
   async function cached(key,url) {
     const cached = profile(key); if (cached && cached.until > now()) return cached.value;
@@ -104,7 +105,8 @@ function createService(options = {}) {
       try {
         const response = await request(url,{signal:abort.signal,credentials:'omit',cache:'no-store'});
         const value = response.status === 404 ? null : response.ok ? await response.json() : previous?.value ?? null;
-        if(response.ok&&((key.startsWith('pronouns:')||key==='pronoun-catalog')&&!Array.isArray(value)))throw Error('Invalid pronoun response.');
+        if(response.ok&&key.startsWith('pronouns:')&&!pronounFormat.validUser(value))throw Error('Invalid pronoun response.');
+        if(response.ok&&key==='pronoun-catalog'&&!pronounFormat.validCatalog(value))throw Error('Invalid pronoun catalogue.');
         if(response.ok&&key.startsWith('pluralmind:')&&value!==null&&!Array.isArray(value?.members))throw Error('Invalid member response.');
         if (!response.ok && response.status !== 404) state.enrichmentFailed++;
         if(lookupEpoch!==epoch||closed)return null;
@@ -116,15 +118,15 @@ function createService(options = {}) {
   }
   function wire(item) { const { lookupId, ...result } = item; return result; }
   function resolveEnrichment(item,normal,catalog,system){
-    const pronounId=normal?.[0]?.pronoun_id,pronouns=text(Array.isArray(catalog)?catalog.find(p=>p.name===pronounId)?.display||pronounId||'':pronounId||'',100);
+    const pronouns=text(pronounFormat.format(normal,catalog),100);
     let proxy;try{if(system)proxy=pluralmind.getProxiedMessage(system,messageFragments(item.originalText,item.originalEmotes));}catch(_){state.enrichmentFailed++;}
     return {...item,user:{...item.originalUser,pronouns:config.pronouns?text(proxy?.pronouns??pronouns,200):'',displayName:text(proxy?.member?.name||item.originalUser.displayName),colour:colour(proxy?.color)||item.originalUser.colour},text:text(proxy?.body??item.originalText,20000),emotes:proxy?partEmotes(proxy.cleanFragments):item.originalEmotes,enriched:true,pluralmind:Boolean(proxy),normalPronouns:pronouns,pronounsKnown:config.pronouns&&profiles.get('pronouns:'+item.user.login)?.confirmed===true,pluralmindMember:proxy?{systemId:text(proxy.system?.id),id:text(proxy.member?.id),pronounsKnown:config.pronouns&&profiles.get('pluralmind:'+item.lookupId)?.confirmed===true}:null};
   }
   const projectionKey=item=>JSON.stringify([item.user,item.text,item.emotes,item.pluralmind||false,item.normalPronouns||'',item.pronounsKnown||false,item.pluralmindMember||null]);
   async function enrich(item, marker, currentEpoch, initial) {
     const [normal, catalog, system] = await Promise.all([
-      config.pronouns && item.user.login ? cached('pronouns:'+item.user.login,'https://pronouns.alejo.io/api/users/'+encodeURIComponent(item.user.login)) : null,
-      config.pronouns ? cached('pronoun-catalog','https://pronouns.alejo.io/api/pronouns') : null,
+      config.pronouns && item.user.login ? cached('pronouns:'+item.user.login,'https://api.pronouns.alejo.io/v1/users/'+encodeURIComponent(item.user.login)) : null,
+      config.pronouns ? cached('pronoun-catalog','https://api.pronouns.alejo.io/v1/pronouns') : null,
       config.pluralmind && item.lookupId ? cached('pluralmind:'+item.lookupId,'https://pluralmind.chat/api/v2/system/'+encodeURIComponent(item.lookupId)) : null
     ]);
     if (closed || currentEpoch !== epoch || recent.get(item.messageId) !== marker || marker.deleted) return;

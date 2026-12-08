@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "id": "redeem-checklist",
   "name": "Redeem Checklist",
-  "version": "1.0.2",
-  "description": "Private dock management for pending channel-point requests with coordinated Named Timers language routing.",
+  "version": "1.5.0",
+  "description": "Private checklist for Twitch requests, personal items and optional Wheel results.",
   "author": "Sethani",
   "license": "MIT",
   "documentation": "README.md",
@@ -18,18 +18,20 @@
       "Redeems - Route Managed Redemption",
       "Redeems - Check Timers and Retry",
       "Redeems - Resolve Requested",
-      "Redeems - Trigger Adapter"
+      "Redeems - Trigger Adapter",
+      "Redeems - Add Local",
+      "Redeems - Resolve Item"
     ],
     "importFile": "streamerbot/redeem-checklist.sb"
   },
   "dependencies": {
-    "modules": {
-      "named-timers": "^1.0.0",
-      "universal-dock": "^1.1.0"
+    "modules": {},
+    "optionalModules": {
+      "universal-dock": "^1.1.0",
+      "named-timers": "^1.3.0"
     },
-    "optionalModules": {},
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.8.0"
   },
   "web": {
     "root": "web"
@@ -49,14 +51,17 @@
       "Redeems - Resolve",
       "Redeems - Route Managed Redemption",
       "Redeems - Check Timers and Retry",
-      "Redeems - Resolve Requested"
+      "Redeems - Resolve Requested",
+      "Redeems - Add Local",
+      "Redeems - Resolve Item"
     ],
     "dependencies": [
-      "named-timers",
-      "universal-dock",
       "streamerbot-websocket"
     ],
-    "optionalDependencies": [],
+    "optionalDependencies": [
+      "universal-dock",
+      "named-timers"
+    ],
     "settings": [
       "managedRewardMap",
       "liveCategory",
@@ -92,7 +97,9 @@
         "global": "portable.redeems.state",
         "fields": {
           "phoneDeckVersion": "payload.phoneDeckVersion",
-          "pendingCount": "payload.phoneDeck.pendingCount"
+          "pendingCount": "payload.phoneDeck.pendingCount",
+          "localProtocol": "payload.localProtocol",
+          "localCount": "payload.phoneDeck.localCount"
         },
         "ack": {
           "path": "payload.phoneDeckResults",
@@ -103,6 +110,24 @@
       "resources": {
         "pending": {
           "path": "payload.phoneDeck.pending",
+          "id": "id",
+          "label": "label"
+        },
+        "categories": {
+          "source": "static",
+          "items": [
+            {
+              "id": "live",
+              "label": "Do on stream"
+            },
+            {
+              "id": "writing",
+              "label": "Long-term backlog"
+            }
+          ]
+        },
+        "local-pending": {
+          "path": "payload.phoneDeck.localPending",
           "id": "id",
           "label": "label"
         }
@@ -126,6 +151,32 @@
               "field": "redemption"
             },
             "resolution": "refund"
+          }
+        },
+        "add-local": {
+          "id": "0070c0c0-5b93-4e54-9475-bbd52c15d8de",
+          "args": {
+            "title": {
+              "field": "title"
+            },
+            "details": {
+              "field": "details"
+            },
+            "target": {
+              "field": "target"
+            },
+            "category": {
+              "field": "category"
+            }
+          }
+        },
+        "complete-local": {
+          "id": "e6b9a192-3a4d-44fe-8e3f-843ad848e6ee",
+          "args": {
+            "redemptionId": {
+              "field": "item"
+            },
+            "resolution": "complete"
           }
         }
       },
@@ -187,9 +238,204 @@
             "pendingCount": "Pending redemptions"
           },
           "fields": []
+        },
+        {
+          "id": "add-local",
+          "name": "Add personal checklist item",
+          "kind": "form",
+          "action": "add-local",
+          "prerequisites": [
+            {
+              "field": "localProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": [
+            {
+              "id": "title",
+              "label": "Title",
+              "type": "text",
+              "maxLength": 200,
+              "required": true,
+              "input": true
+            },
+            {
+              "id": "details",
+              "label": "Details",
+              "type": "text",
+              "maxLength": 1000,
+              "input": true
+            },
+            {
+              "id": "target",
+              "label": "For / context",
+              "type": "text",
+              "maxLength": 100,
+              "input": true
+            },
+            {
+              "id": "category",
+              "label": "Category",
+              "type": "resource",
+              "resource": "categories",
+              "required": true,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "complete-local",
+          "name": "Complete personal checklist item",
+          "kind": "form",
+          "action": "complete-local",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "localProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": [
+            {
+              "id": "item",
+              "label": "Personal item",
+              "type": "resource",
+              "resource": "local-pending",
+              "required": true,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "local-status",
+          "name": "Personal checklist status",
+          "kind": "widget",
+          "display": [
+            "localCount"
+          ],
+          "fields": []
         }
       ]
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "configuration",
+      "name": "Open settings and status"
+    },
+    {
+      "id": "checklist",
+      "name": "Checklist items and resolutions",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Add",
+          "Redeems - Resolve",
+          "Redeems - Add Local",
+          "Redeems - Resolve Item"
+        ]
+      }
+    },
+    {
+      "id": "language-timers",
+      "name": "Language reward timers",
+      "modules": {
+        "named-timers": "^1.3.0"
+      },
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Route Managed Redemption",
+          "Redeems - Check Timers and Retry"
+        ],
+        "named-timers": [
+          "Named Timers - Engine",
+          "Named Timers - Queue Language",
+          "Named Timers - Check Languages",
+          "Named Timers - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize independently",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "operation-health",
+      "name": "Health independently",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Health"
+        ]
+      }
+    },
+    {
+      "id": "operation-add",
+      "name": "Add independently",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Add"
+        ]
+      }
+    },
+    {
+      "id": "operation-resolve",
+      "name": "Resolve independently",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Resolve"
+        ]
+      }
+    },
+    {
+      "id": "operation-add-local",
+      "name": "Add Local independently",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Add Local"
+        ]
+      }
+    },
+    {
+      "id": "operation-resolve-item",
+      "name": "Resolve Item independently",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Resolve Item"
+        ]
+      }
+    },
+    {
+      "id": "operation-resolve-requested",
+      "name": "Resolve Requested independently",
+      "streamerbot": true,
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Resolve Requested",
+          "Redeems - Resolve"
+        ]
+      }
+    }
+  ]
 }

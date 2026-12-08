@@ -12,7 +12,7 @@ async function main() {
   await app.whenReady();
   buildModules(["archipelago"], { output: path.join(temporary, "packages") });
   const registry = new CompanionRegistry({ dataDirectory: path.join(temporary, "modules") });
-  const staged = registry.stage(path.join(temporary, "packages/archipelago-1.0.12.streammodule")); registry.commit(staged); registry.finalize(staged);
+  const staged = registry.stage(path.join(temporary, "packages/archipelago-1.2.0.streammodule")); registry.commit(staged); registry.finalize(staged);
   test = await fixture(temporary, path.join(registry.moduleDirectory("archipelago"), "service/runtime.js"));
   const settings = hiddenWindow(), overlay = hiddenWindow();
   await settings.loadURL(test.base + "/settings"); await overlay.loadURL(test.base + "/overlay");
@@ -129,6 +129,7 @@ async function main() {
   assert.equal(test.state.requests.length, brokerReadsBeforeToggle, "Switch must not contact offline Controller");
   assert.equal(await execute("document.getElementById('max-events').value"), "7", "Unsaved display edits survive immediate toggle");
   assert.equal(await execute("document.getElementById('toggle-overlay').textContent"), "Enable overlay");
+  await test.service.update({brokerUrl:'http://127.0.0.1:12345/api/controller/v2'});await settings.reload();await waitFor(()=>execute("document.querySelector('#room option:checked')?.textContent.includes('saved room')"),'saved room unavailable');await waitFor(()=>execute("document.querySelector('[data-slot=\"0:1\"]')?.checked"),'saved unavailable slot');assert.equal(await execute("document.getElementById('slots').textContent.includes('Saved slot unavailable')"),true);assert.equal(await execute("document.getElementById('refresh-room').disabled"),true);
   assert.ok(windows.every((window) => !window.isVisible()));
   console.log("Hidden Archipelago UI passed: legacy transparent summary/event design, stable nodes/animations, no page rotation, dropped-read tolerance, safe waiting states, room/slot picker and confirmed actions.");
 }

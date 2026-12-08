@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "wheel",
   "name": "Wheel",
-  "version": "2.1.4",
+  "version": "2.9.0",
   "description": "Create weighted profile wheels and spin them from the dock, Streamer.bot triggers or Phone Deck.",
   "author": "Sethani",
   "license": "MIT",
@@ -16,20 +16,51 @@
       "Wheel - Health",
       "Wheel - Spin",
       "Wheel - Clear",
-      "Wheel - Trigger Adapter"
+      "Wheel - Trigger Adapter",
+      "Wheel - Retry Checklist",
+      "Wheel - Upsert Binding",
+      "Wheel - Delete Binding",
+      "Wheel - Enable Binding",
+      "Wheel - Disable Binding",
+      "Wheel - Binding Health",
+      "Wheel - Run Binding",
+      "Wheel - Send Chat",
+      "Wheel - Basic Chat"
     ],
-    "importFile": "streamerbot/wheel.sb"
+    "importFile": "streamerbot/wheel.sb",
+    "chatDelivery": {
+      "senderAction": "Wheel - Send Chat",
+      "senderId": "aa403b29-92a7-4088-a526-ef6ba52ce3b2",
+      "basicAction": "Wheel - Basic Chat",
+      "basicId": "f230e818-6fff-402d-a316-fffdcdbcae53",
+      "routingAction": "Chat - Twitch",
+      "group": "Wheel",
+      "feature": "wheelChatDelivery",
+      "policyKey": "portable.chatDelivery.wheel.policy",
+      "stateKey": "portable.chatDelivery.wheel.state",
+      "routingRequirements": [
+        "Chat - All Platforms",
+        "Chat - Twitch",
+        "Chat - Engine",
+        "Chat - Twitch Send"
+      ]
+    },
+    "optionalActions": [
+      "Wheel - Result Sound"
+    ]
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.1.0"
-    },
+    "modules": {},
     "optionalModules": {
       "source-modules": "^1.0.0",
-      "universal-overlay": "^1.0.0"
+      "universal-overlay": "^1.0.0",
+      "redeem-checklist": "^1.1.0",
+      "chat-routing": "^1.0.1",
+      "universal-dock": "^1.1.0",
+      "sound-player": "^1.2.0"
     },
     "capabilities": {},
-    "companion": ">=1.3.0"
+    "companion": ">=1.10.0"
   },
   "web": {
     "root": "web",
@@ -54,6 +85,41 @@
         "clear": {
           "id": "37a5e8b8-9602-4819-9bd1-b22f8acc8e65",
           "args": {}
+        },
+        "retry-checklist": {
+          "id": "e382895c-638e-47b2-a5c9-5c9f01d0310f",
+          "args": {
+            "spinId": {
+              "field": "spin"
+            }
+          }
+        },
+        "run-binding": {
+          "id": "ba1d1564-95bd-4067-896c-63633b2a8d3b",
+          "args": {
+            "wheelBindingId": {
+              "field": "wheelBindingId"
+            },
+            "wheelUser": {
+              "field": "wheelUser"
+            }
+          }
+        },
+        "enable-binding": {
+          "id": "5d0b0db0-c2ed-4630-a920-347576e9aaf7",
+          "args": {
+            "wheelBindingId": {
+              "field": "wheelBindingId"
+            }
+          }
+        },
+        "disable-binding": {
+          "id": "bc8068f7-1101-405f-bdec-83e9a5ffa5b9",
+          "args": {
+            "wheelBindingId": {
+              "field": "wheelBindingId"
+            }
+          }
         }
       },
       "state": {
@@ -61,13 +127,30 @@
         "fields": {
           "status": "payload.status",
           "profile": "payload.activeProfileName",
-          "result": "payload.lastResult.result"
+          "result": "payload.lastResult.result",
+          "checklistProtocol": "payload.checklistProtocol",
+          "checklistStatus": "payload.phoneDeck.checklistStatus",
+          "bindingProtocol": "payload.bindingProtocol",
+          "bindingCount": "payload.bindingCount",
+          "enabledBindingCount": "payload.enabledBindingCount",
+          "bindingLastStatus": "payload.bindingLastStatus",
+          "bindingAvailable": "payload.bindingAvailable"
         }
       },
       "resources": {
         "profiles": {
           "path": "payload.profiles",
           "id": "slug",
+          "label": "name"
+        },
+        "checklist-pending": {
+          "path": "payload.phoneDeck.checklistPending",
+          "id": "id",
+          "label": "label"
+        },
+        "bindings": {
+          "path": "payload.triggerBindings.bindings",
+          "id": "$key",
           "label": "name"
         }
       },
@@ -109,6 +192,139 @@
             "result": "Result"
           },
           "fields": []
+        },
+        {
+          "id": "retry-checklist",
+          "name": "Retry Wheel checklist addition",
+          "kind": "form",
+          "action": "retry-checklist",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "checklistProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": [
+            {
+              "id": "spin",
+              "label": "Unconfirmed Wheel result",
+              "type": "resource",
+              "resource": "checklist-pending",
+              "required": true,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "checklist-status",
+          "name": "Wheel checklist status",
+          "kind": "widget",
+          "display": [
+            "checklistStatus"
+          ],
+          "fields": []
+        },
+        {
+          "id": "run-binding",
+          "name": "Run a saved Wheel binding",
+          "kind": "form",
+          "action": "run-binding",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "bindingProtocol",
+              "equals": 1
+            },
+            {
+              "field": "bindingAvailable",
+              "equals": true
+            }
+          ],
+          "fields": [
+            {
+              "id": "wheelBindingId",
+              "label": "Saved binding",
+              "type": "resource",
+              "resource": "bindings",
+              "required": true,
+              "input": true
+            },
+            {
+              "id": "wheelUser",
+              "label": "Optional user",
+              "type": "text",
+              "maxLength": 80,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "enable-binding",
+          "name": "Enable Wheel binding",
+          "kind": "button",
+          "action": "enable-binding",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "bindingProtocol",
+              "equals": 1
+            },
+            {
+              "field": "bindingAvailable",
+              "equals": true
+            }
+          ],
+          "fields": [
+            {
+              "id": "wheelBindingId",
+              "label": "Saved binding",
+              "type": "resource",
+              "resource": "bindings",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "disable-binding",
+          "name": "Pause Wheel binding",
+          "kind": "button",
+          "action": "disable-binding",
+          "prerequisites": [
+            {
+              "field": "bindingProtocol",
+              "equals": 1
+            },
+            {
+              "field": "bindingAvailable",
+              "equals": true
+            }
+          ],
+          "fields": [
+            {
+              "id": "wheelBindingId",
+              "label": "Saved binding",
+              "type": "resource",
+              "resource": "bindings",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "bindings-status",
+          "name": "Wheel binding status",
+          "kind": "widget",
+          "display": [
+            "bindingCount",
+            "enabledBindingCount",
+            "bindingLastStatus"
+          ],
+          "displayLabels": {
+            "bindingCount": "Saved bindings",
+            "enabledBindingCount": "Enabled bindings",
+            "bindingLastStatus": "Last binding outcome"
+          },
+          "fields": []
         }
       ]
     },
@@ -127,15 +343,27 @@
       "Wheel - Configure",
       "Wheel - Health",
       "Wheel - Spin",
-      "Wheel - Clear"
+      "Wheel - Clear",
+      "Wheel - Retry Checklist",
+      "Wheel - Upsert Binding",
+      "Wheel - Delete Binding",
+      "Wheel - Enable Binding",
+      "Wheel - Disable Binding",
+      "Wheel - Binding Health",
+      "Wheel - Run Binding",
+      "Wheel - Send Chat",
+      "Wheel - Result Sound"
     ],
     "dependencies": [
-      "universal-dock",
       "streamerbot-websocket"
     ],
     "optionalDependencies": [
       "source-modules",
-      "universal-overlay"
+      "universal-overlay",
+      "redeem-checklist",
+      "chat-routing",
+      "universal-dock",
+      "sound-player"
     ],
     "settings": [
       "profiles",
@@ -145,7 +373,8 @@
       "position",
       "size",
       "appearance",
-      "palette"
+      "palette",
+      "resultSound"
     ],
     "tests": [
       {
@@ -210,7 +439,260 @@
       "feature": "wheel",
       "stateKey": "portable.wheel.state",
       "actionPrefix": "Wheel"
+    },
+    "transports": [
+      {
+        "feature": "wheelChatDelivery",
+        "stateKey": "portable.chatDelivery.wheel.state",
+        "actionPrefix": "Wheel"
+      }
+    ],
+    "chatDelivery": {
+      "feature": "wheelChatDelivery"
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "configuration",
+      "name": "Profile settings"
+    },
+    {
+      "id": "selection",
+      "name": "Headless result selection",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Spin"
+        ]
+      }
+    },
+    {
+      "id": "bindings",
+      "name": "Native trigger bindings",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Run Binding"
+        ]
+      }
+    },
+    {
+      "id": "display",
+      "name": "Direct wheel display",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine"
+        ]
+      }
+    },
+    {
+      "id": "aggregate",
+      "name": "Optional aggregate display",
+      "streamerbot": true,
+      "modules": {
+        "universal-overlay": "^1.3.0",
+        "source-modules": "^1.0.0"
+      },
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine",
+          "Module Routing - Scene Changed"
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "name": "Basic Twitch announcements",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Send Chat",
+          "Wheel - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "routing",
+      "name": "Optional routed announcements",
+      "streamerbot": true,
+      "modules": {
+        "chat-routing": "^1.0.1"
+      },
+      "actions": {
+        "chat-routing": [
+          "Chat - All Platforms",
+          "Chat - Twitch",
+          "Chat - Engine",
+          "Chat - Twitch Send"
+        ],
+        "wheel": [
+          "Wheel - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "checklist",
+      "name": "Optional checklist additions",
+      "streamerbot": true,
+      "modules": {
+        "redeem-checklist": "^1.1.0"
+      },
+      "actions": {
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Add Local"
+        ]
+      }
+    },
+    {
+      "id": "sound",
+      "name": "Optional Sound Player result sound",
+      "streamerbot": true,
+      "modules": {
+        "sound-player": "^1.2.0"
+      },
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Result Sound"
+        ],
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Play",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "chat-settings",
+      "name": "Chat delivery settings",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "clear-recovery",
+      "name": "Clear local wheel",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Clear"
+        ]
+      }
+    },
+    {
+      "id": "checklist-recovery",
+      "name": "Recover retained checklist addition",
+      "streamerbot": true,
+      "modules": {
+        "redeem-checklist": "^1.1.0"
+      },
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Retry Checklist"
+        ],
+        "redeem-checklist": [
+          "Redeems - Engine",
+          "Redeems - Add Local"
+        ]
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "operation-configure",
+      "name": "Configure",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Configure"
+        ]
+      }
+    },
+    {
+      "id": "operation-health",
+      "name": "Health",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Health"
+        ]
+      }
+    },
+    {
+      "id": "operation-upsert-binding",
+      "name": "Upsert Binding",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Upsert Binding"
+        ]
+      }
+    },
+    {
+      "id": "operation-delete-binding",
+      "name": "Delete Binding",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Delete Binding"
+        ]
+      }
+    },
+    {
+      "id": "operation-enable-binding",
+      "name": "Enable Binding",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Enable Binding"
+        ]
+      }
+    },
+    {
+      "id": "operation-disable-binding",
+      "name": "Disable Binding",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Disable Binding"
+        ]
+      }
+    },
+    {
+      "id": "operation-binding-health",
+      "name": "Binding Health",
+      "streamerbot": true,
+      "actions": {
+        "wheel": [
+          "Wheel - Engine",
+          "Wheel - Binding Health"
+        ]
+      }
+    }
+  ]
 }

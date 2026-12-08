@@ -14,7 +14,7 @@ function createService(options={}){
  const server=http.createServer(async(req,res)=>{try{
   const host=String(req.headers.host||''),origin=req.headers.origin,port=server.address()?.port,route=new URL(req.url,'http://127.0.0.1').pathname,publicPage=req.method==='GET'&&Object.hasOwn(pages,route);
   if(!['127.0.0.1:'+port,'localhost:'+port].includes(host)||!publicPage&&(origin&&origin!=='http://'+host||req.headers['sec-fetch-site']==='cross-site'))return json(res,403,{error:'Unexpected host or origin.'});
-  if(req.method==='GET'&&route==='/health')return json(res,invalid?503:200,{service:'local-ai',version:require('../module.json').version,ready:!invalid,configured:!invalid&&!!config.model,enabled:!invalid&&config.enabled});
+  if(req.method==='GET'&&route==='/health')return json(res,invalid?503:200,{service:'local-ai',version:require('../module.json').version,ready:!invalid,configured:!invalid&&!!config.model,enabled:!invalid&&config.enabled,...engine.state()});
   if(req.method==='GET'&&pages[route]){const name=pages[route];res.writeHead(200,{'Content-Type':(name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':'text/css')+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"});return res.end(fs.readFileSync(path.join(__dirname,'public',name)));}
   if(req.method==='GET'&&route==='/api/ai/config')return json(res,200,{config:getConfig(),csrf,status:status()});
   if(req.method==='GET'&&route==='/api/ai/status')return json(res,200,status());

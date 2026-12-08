@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "source-modules",
   "name": "Overlay Visibility",
-  "version": "1.1.1",
+  "version": "1.4.0",
   "description": "Choose which overlays appear in all scenes or only selected OBS scenes.",
   "author": "Sethani",
   "license": "MIT",
@@ -35,6 +35,7 @@
       "actionPrefix": "Module Routing"
     },
     "actions": [
+      "Module Routing - Engine",
       "Module Routing - Save",
       "Module Routing - Initialize"
     ],
@@ -136,15 +137,82 @@
           ]
         }
       ]
-    }
+    },
+    "optionalDependencies": [
+      "universal-dock",
+      "universal-overlay"
+    ]
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.0.0"
+    "modules": {},
+    "optionalModules": {
+      "universal-dock": "^1.0.0",
+      "universal-overlay": "^1.3.0"
     },
-    "optionalModules": {},
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.10.0"
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "editor",
+      "name": "Saved routing editor"
+    },
+    {
+      "id": "save",
+      "name": "Save routing rules",
+      "streamerbot": true,
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine",
+          "Module Routing - Save"
+        ]
+      }
+    },
+    {
+      "id": "initialize",
+      "name": "Initialize saved routing",
+      "streamerbot": true,
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine",
+          "Module Routing - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "tracking",
+      "name": "OBS scene-change input",
+      "streamerbot": true,
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine",
+          "Module Routing - Scene Changed"
+        ]
+      }
+    },
+    {
+      "id": "phone",
+      "name": "Phone saved visibility control",
+      "streamerbot": true,
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine"
+        ]
+      }
+    },
+    {
+      "id": "aggregate",
+      "name": "Universal Overlay integration",
+      "modules": {
+        "universal-overlay": "^1.3.0"
+      },
+      "streamerbot": true,
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine"
+        ]
+      }
+    }
+  ]
 }

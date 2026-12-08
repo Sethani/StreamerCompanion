@@ -7,6 +7,15 @@ public class CPHInline {
  string Arg(string key){return args.ContainsKey(key)&&args[key]!=null?args[key].ToString():"";}
  string Read(string key){try{return CPH.GetGlobalVar<string>(key,true)??"";}catch{return "";}}
  JObject Parse(string raw){try{return JObject.Parse(raw);}catch{return new JObject();}}
+ string ProgramScene(){
+   if(!CPH.ObsIsConnected())return "";
+   try{JObject response=JObject.Parse(CPH.ObsSendRaw("GetCurrentProgramScene","{}"));
+     if((bool?)response["requestStatus"]?["result"]==false)return "";
+     JObject data=response["responseData"] as JObject??response["data"] as JObject??response;
+     string scene=(string)data["currentProgramSceneName"];if(!String.IsNullOrWhiteSpace(scene))return scene;
+   }catch{}
+   try{return CPH.ObsGetCurrentScene()??"";}catch{return "";}
+ }
  public bool Execute(){lock(Gate){try{
    JObject previous=Parse(Read(StateKey));
    JObject results=previous["payload"]?["phoneDeckResults"] as JObject??new JObject();
@@ -41,7 +50,7 @@ public class CPHInline {
      }
    }
    string sceneName=Arg("sceneName");
-   try{config["currentScene"]=sceneName!=""?sceneName:CPH.ObsGetCurrentScene();}catch{config["currentScene"]="";}
+   try{config["currentScene"]=sceneName!=""?sceneName:Arg("moduleRoutingMode")=="initialize"?ProgramScene():CPH.ObsGetCurrentScene();}catch{config["currentScene"]="";}
    long revision=((long?)Parse(Read(StateKey))["revision"]??0)+1;
    CPH.SetGlobalVar(ConfigKey,config.ToString(Formatting.None),true);
    if(scoped&&requestId!="")results[requestId]=new JObject{{"status","completed"}};

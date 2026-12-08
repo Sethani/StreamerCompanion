@@ -237,6 +237,43 @@
           }
         ],
         "collapsedGroups": []
+      },
+      {
+        "id": "e61f76c8-7b99-52f4-b66b-7feed85b170c",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Video - Renderer",
+        "group": "Videos",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "videoMode",
+            "value": "renderer",
+            "autoType": false,
+            "id": "c5885538-2a3d-51a0-828e-8c2d156c28a3",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "f840e83f-7f87-4767-abb7-dd8950039b6f",
+            "runImmedately": true,
+            "id": "eaf1c5cd-cc5d-5fb0-bac4-3b06504ffac6",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
       }
     ],
     "queues": [],

@@ -12,6 +12,10 @@ async function main() {
   await overlay.loadURL(test.host.publicInstalledModules().modules.find(item=>item.packageId==="sound-player").extensionOverlayUrl); await dock.loadURL(registration.nodeUrl);
   const view = (code) => dock.webContents.executeJavaScript(code), output = (code) => overlay.webContents.executeJavaScript(code);
   await waitFor(() => view("document.getElementById('status').textContent.includes('0 configured')"), "empty roster");
+  for(const type of ['sound','soundpool','video']){await view("document.getElementById('type').value="+JSON.stringify(type)+";document.getElementById('type').dispatchEvent(new Event('change'))");const visible=await view("['sound-row','sound-pool-row','video-row'].filter(id=>getComputedStyle(document.getElementById(id)).display!=='none')");assert.deepEqual(visible,[type==='sound'?'sound-row':type==='soundpool'?'sound-pool-row':'video-row'],'Only the selected media input is visible');assert.equal(await view("getComputedStyle(document.getElementById('title-row')).display!=='none'"),type==='video');}await view("document.getElementById('type').value='sound';document.getElementById('type').dispatchEvent(new Event('change'))");assert.equal(test.calls.length,0,'Changing media type must not dispatch actions');
+  await waitFor(()=>view("document.getElementById('entrance-availability').textContent.includes('Player action requirements present')"),'sound-only readiness without Video');
+  await view("document.getElementById('type').value='video';document.getElementById('type').dispatchEvent(new Event('change'))");await waitFor(()=>view("document.getElementById('entrance-availability').textContent.includes('Requires video')"),'missing video warning');
+  await view("document.getElementById('type').value='sound';document.getElementById('type').dispatchEvent(new Event('change'))");
   assert.equal(await output("getComputedStyle(document.body).backgroundColor"), "rgba(0, 0, 0, 0)");
   await view("document.getElementById('refresh-media').click()");
   await waitFor(() => view("document.getElementById('sound-value').options[0]?.textContent==='entrance'"), "private audio registered");

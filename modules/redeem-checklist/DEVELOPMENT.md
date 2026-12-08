@@ -14,3 +14,5 @@ This import is the authority switch: do not retain a second enabled copy of the 
 
 History is capped at the established 50 items. Items are deduplicated by redemption ID across pending and history. No checklist state is bundled into source, packages, fixtures or diagnostics.
 
+
+Personal items use namespaced local:/wheel: identities and explicit sourceKind. Never infer local ownership from missing Twitch IDs. Local creation atomically saves item, fingerprint and acknowledgement in the existing global; local completion never calls Twitch. A retained identity ledger prevents recreation after 50-row history trimming and fails at capacity rather than evicting IDs. It is excluded from custom broadcasts and Phone Deck projections. Existing Twitch card revisions/resources stay unchanged; new local controls are separate. Test with test-personal-checklist-engines.ps1 and test-phone-personal-checklist.js.

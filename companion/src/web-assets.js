@@ -118,6 +118,15 @@ class WebAssets {
     return this.listMedia(id);
   }
   async handle(request, response, url) {
+    // Versioned platform assets belong to the host, not to an installed Dock.
+    // Keep the old URLs usable even if Dock is absent/stopped/incompatible.
+    const runtime = /^\/api\/public\/runtime\/v1\/(streamerbot-transport\.js|registry\.js|styles\.css|chat-delivery\.html|chat-delivery\.js|media-owner\.js)$/.exec(url.pathname)
+      || /^\/api\/public\/assets\/universal-dock\/shared\/(streamerbot-transport\.js|registry\.js|styles\.css)$/.exec(url.pathname);
+    if (runtime) {
+      if (!["GET", "HEAD"].includes(request.method)) { response.writeHead(405, { Allow: "GET, HEAD" }); response.end(); return true; }
+      sendFile(request, response, inside(path.join(__dirname, "browser-runtime", "v1"), runtime[1]));
+      return true;
+    }
     const match = /^\/api\/public\/(assets|media)\/([a-z0-9][a-z0-9-]*)(?:\/(.*))?$/.exec(url.pathname);
     if (!match) return false;
     if (!["GET", "HEAD"].includes(request.method)) { response.writeHead(405); response.end(); return true; }
@@ -138,7 +147,8 @@ class WebAssets {
     }
     if (!manifest.web) throw Object.assign(new Error("Module has no browser assets."), { statusCode: 404 });
     const state = (await this.moduleStates()).states.get(id);
-    if (["broken", "incompatible", "missing-dependency"].includes(state?.state)) throw Object.assign(new Error(state.problem), { statusCode: 409 });
+    const independentSettings = !manifest.web.overlayPage && manifest.features?.some(feature => feature.id === "configuration" && !feature.modules);
+    if (["broken", "incompatible"].includes(state?.state) || (state?.state === "missing-dependency" && !independentSettings)) throw Object.assign(new Error(state.problem), { statusCode: 409 });
     let relative; try { relative = decodeURIComponent(encoded || "index.html"); } catch (_) { throw Object.assign(new Error("Invalid asset path."), { statusCode: 400 }); }
     const moduleDirectory = this.registry.moduleDirectory(id);
     const root = path.join(moduleDirectory, manifest.web.root);

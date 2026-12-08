@@ -9,12 +9,12 @@ async function main() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shoutout-clips-test-')); let test;
   try {
     test = await fixture(root, process.argv[2]);
-    const zip = new AdmZip(path.join(root, 'packages', 'shoutout-clips-2.2.1.streammodule'));
+    const zip = new AdmZip(path.join(root, 'packages', 'shoutout-clips-'+require('../../modules/shoutout-clips/module.json').version+'.streammodule'));
     const bytes = Buffer.from(zip.readAsText('streamerbot/shoutout-clips.sb'), 'base64');
     const exported = JSON.parse(zlib.gunzipSync(bytes.subarray(4)));
     const manifest = JSON.parse(zip.readAsText('module.json'));
     assert.equal(bytes.subarray(0, 4).toString(), 'SBAE');
-    assert.equal(exported.data.actions.length, 6);
+    assert.equal(exported.data.actions.length, 7);
     assert.deepEqual(exported.data.actions.map(action => action.name), manifest.streamerbot.requiredActions);
     assert.equal(exported.data.actions.find(action => action.name === 'Shoutout Clips - Engine').id, '6598455d-ea31-4d66-bdaa-45cf7c6d9a63');
     assert.equal(exported.data.actions.find(action => action.name === 'Shoutout Clips - Play').id, '136a6a6b-47d2-427c-b101-5f84d8cae707');
@@ -41,7 +41,7 @@ async function main() {
       assert.equal((await fetch(test.base + '/api/public/assets/shoutout-clips/' + asset)).status, 200);
     }
     const saved = JSON.stringify(test.payload().config);
-    await test.host.installModulePackage(path.join(root, 'packages', 'shoutout-clips-2.2.1.streammodule'));
+    await test.host.installModulePackage(path.join(root, 'packages', 'shoutout-clips-'+require('../../modules/shoutout-clips/module.json').version+'.streammodule'));
     assert.equal(JSON.stringify(test.payload().config), saved);
     console.log('Shoutout Clips passed: package/privacy, stable actions, native transport, ready inventory, copied assets and repeat installation.');
   } finally { await test?.close(); assert.ok(root.startsWith(os.tmpdir() + path.sep)); fs.rmSync(root, { recursive: true, force: true }); }

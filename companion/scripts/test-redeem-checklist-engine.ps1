@@ -17,6 +17,7 @@ public class FakeCPH {
  public bool CancellationSucceeds = true;
  public T GetGlobalVar<T>(string key,bool persisted){return Globals.ContainsKey(key)?(T)Globals[key]:default(T);}
  public void SetGlobalVar(string key,object value,bool persisted){Globals[key]=value;}
+ public List<string> Calls=new List<string>();public bool DispatchSucceeds=true,DispatchThrows;public bool RunAction(string name,bool immediate){Calls.Add(name);if(DispatchThrows)throw new Exception("Synthetic lost result");return DispatchSucceeds;}
  public void SetArgument(string key,object value){Arguments[key]=value;}
  public void WebsocketBroadcastJson(string json){Broadcasts.Add(json);}
  public bool TwitchRedemptionFulfill(string reward,string redemption){Fulfilled.Add(redemption);return FulfilmentSucceeds;}
@@ -58,6 +59,29 @@ Run-Engine $engine @{redeemMode='migrate'}
 $state=State $engine
 Assert-True ($state.payload.pending.Count -eq 3 -and $engine.CPH.Globals['managedRedeemDockBacklogJson'] -eq '[]') 'Legacy backlog must migrate once and clear after a durable state write'
 
+Run-Engine $engine @{redeemMode='check-timers'}
+Assert-True ($engine.CPH.Calls.Count -eq 0) 'Checklist-only tick must never call Named Timers'
+$engine.CPH.Globals['managedLanguageRedemptionsJson']='[{"redemptionId":"pending-language"}]'
+Run-Engine $engine @{redeemMode='check-timers'}
+Assert-True ($engine.CPH.Calls.Count -eq 0 -and $engine.CPH.Globals['managedLanguageRedemptionsJson'] -like '*pending-language*') 'Absent timer must retain queued language redemptions without dispatch'
+$engine.CPH.Errors.Clear()
+$engine.CPH.Globals['managedRedeemRewardsJson']='[{"id":"missing-language","kind":"language","language":"french"}]'
+Run-Engine $engine @{redeemMode='route';rewardId='missing-language';redemptionId='missing-timer-redemption'}
+Assert-True ($engine.CPH.Arguments['redeemRouteKind'] -eq 'ignore' -and $engine.CPH.Arguments['redeemResolveError']) 'Language reward must remain untouched when timers unavailable'
+$engine.CPH.Errors.Clear()
+$engine.CPH.Globals['portable.timers.state']='{"schemaVersion":1,"feature":"timers","payload":{"ownedTimersProtocol":1}}'
+Run-Engine $engine @{redeemMode='check-timers'}
+Assert-True ($engine.CPH.Calls.Count -eq 1 -and $engine.CPH.Calls[0] -eq 'Named Timers - Check Languages') 'Existing language queue must use its single timer owner'
+$engine.CPH.DispatchSucceeds=$false
+Run-Engine $engine @{redeemMode='check-timers'}
+Assert-True ($engine.CPH.Calls.Count -eq 2 -and $engine.CPH.Errors.Count -eq 1) 'Rejected timer check must have no alternate handler'
+$engine.CPH.DispatchThrows=$true
+Run-Engine $engine @{redeemMode='check-timers'}
+Assert-True ($engine.CPH.Calls.Count -eq 3 -and $engine.CPH.Globals['managedLanguageRedemptionsJson'] -like '*pending-language*') 'Unknown timer outcome must retain owner queue without alternate handler'
+$engine.CPH.DispatchThrows=$false
+$engine.CPH.DispatchSucceeds=$true
+$engine.CPH.Errors.Clear()
+$engine.CPH.Globals['managedLanguageRedemptionsJson']='[]'
 $engine.CPH.Globals['managedRedeemRewardsJson']='[{"id":"managed-language","title":"Speak French","kind":"language"},{"id":"managed-checklist","title":"Synthetic Checklist","category":"writing","kind":"checklist"}]'
 Run-Engine $engine @{redeemMode='route';rewardId='managed-language';redemptionId='language-redemption';user='Viewer'}
 Assert-True ($engine.CPH.Arguments['redeemRouteKind'] -eq 'language' -and $engine.CPH.Arguments['language'] -eq 'french' -and $engine.CPH.Arguments['durationSeconds'] -eq 300) 'Managed language reward must prepare Named Timers arguments'

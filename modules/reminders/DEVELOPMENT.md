@@ -9,3 +9,9 @@ Back up the existing Reminders actions, commands and both reminder globals befor
 Automated tests use synthetic names/messages and isolated ports. They compile the actual C# engine, verify legacy-state migration, owner-only lookup, content-free public state, lifecycle controls and atomic state preservation, and exercise the hidden dock through the packaged host. Tests never run a real chat command, send a message, expose the installed backlog or alter production globals.
 
 Universal Dock lists unresolved and completed records, filters by target, and provides Done, Restore and Delete controls. Delete requires confirmation. Opening or refreshing controls never executes an action. Reminder text is rendered with `textContent`; the module has no audience renderer or overlay controls.
+
+## Scoped controls in 1.3
+
+Companion1.10 action readiness separates each lifecycle wrapper plus Engine from optional command/sender imports. Engine is explicitly registered for the existing Phone native-ID contract; declaration/card IDs and revisions are unchanged. Public feature rows contain no reminder content. The private page reads the named reminder global while connected even without imports; polling never initializes or mutates it. A mutation requires fresh scoped readiness, a newer private revision and the expected item state before displaying success. This is readback, not a request-bound native acknowledgement; no retry is attempted on failure/unknown response. Native C# and persisted schemas are unchanged.
+
+check:reminders-optionality runs actual Host/Phone partial-import coverage, existing backlog/packaging/native tests and hidden scoped browser checks. Original lifecycle/migration browser coverage remains separately available through the hidden browser launcher. All tests are isolated and synthetic.

@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="container">
+  <main class="container"><p id="feature-availability" role="status"></p>
     <section class="panel">
       <div class="live-row">
         <span class="label">OBS</span>
@@ -37,6 +37,16 @@
       </div>
     </section>
 
+    <section class="panel" id="listener-panel">
+      <h1>Listener mix</h1><p class="hint">Send selected audio to a second device. Leave your microphone unchecked to keep your voice out of this mix.</p>
+      <label class="toggle-row"><input id="listener-enabled" type="checkbox"> Enable listener mix</label>
+      <label>Playback device<select id="listener-device"><option value="">Choose a device</option></select></label>
+      <label>Listener level (%)<input id="listener-volume" type="number" min="0" max="100" value="60"></label>
+      <p class="hint">Devices are listed from Streamer.bot’s Windows PC; OBS must run on that same PC. Use a device that OBS does not capture as desktop audio.</p>
+      <p id="listener-status" role="status"></p><div id="listener-sources"></div>
+      <p class="hint">Save stores all choices. Apply listener mix changes only this listening mix. Your stream/VOD tracks and normal monitoring keep their existing settings. Listener level is independent of the main faders; source mute is respected.</p>
+      <button id="listener-apply" type="button">Apply listener mix</button>
+    </section>
     <section class="panel">
       <h1>Routing Plan</h1>
       <ul id="plan-list" class="list"></ul>
@@ -55,7 +65,7 @@
     <p id="feedback" class="feedback" aria-live="polite"></p>
   </main>
 
-  <script src="../../universal-dock/shared/streamerbot-transport.js"></script>
+  <script src="/api/public/runtime/v1/streamerbot-transport.js"></script>
   <script src="./app.js?v=20261026-5"></script>
 </body>
 </html>

@@ -34,6 +34,7 @@
       </div>
     </header>
 
+    <p id="phone-network-warning" class="feedback error" role="status" hidden></p>
     <div id="draft-banner" class="draft-banner hidden" role="status"><span>Unsaved deck draft. Save or discard it before using controls.</span><button id="resume-editor" type="button">Resume editing</button><button id="discard-draft" type="button">Discard draft</button></div>
     <main id="deck-grid" class="deck-grid"></main>
     <nav id="page-tabs" class="page-tabs" aria-label="Deck pages"></nav>
@@ -116,12 +117,22 @@
           <p id="provider-connection-status" aria-live="polite"></p>
         </form></details>
         </section>
-        <section id="settings-phones" class="hidden" role="tabpanel" aria-labelledby="phones-tab"><details id="phone-address-settings" data-local-disclosure><summary>Phone address</summary><form id="phone-address-form">
-          <label>Phone hostname or LAN IP<input id="phone-host" required placeholder="Computer hostname or LAN IP"></label>
-          <p>The HTTPS certificate must cover this address. Certificates and keys stay in the private module data directory.</p>
-          <button type="submit">Save phone address</button>
-          <p id="phone-address-status" aria-live="polite"></p>
-        </form></details><h3>Pairing</h3>        <button id="generate-code" type="button"><i data-lucide="key-round"></i> Generate code</button>
+        <section id="settings-phones" class="hidden" role="tabpanel" aria-labelledby="phones-tab">
+<details id="phone-tunnel-panel" data-local-disclosure><summary>Use a public HTTPS address</summary>
+<p>Keep the same phone address on Wi-Fi or Ethernet. Your Cloudflare Tunnel supplies HTTPS; Phone Deck pairing is still required.</p>
+<form id="phone-tunnel-form"><label><input id="phone-tunnel-enabled" type="checkbox"> Use this public connection</label><label>Public address<input id="phone-tunnel-url" type="url" placeholder="https://streamdeck.example.com" maxlength="500"></label>
+<p>First create a Cloudflare Access application restricted to your account, and enable Protect with Access on its tunnel route. Keep the route’s HTTP Host Header unset.</p>
+<p>Tunnel service: <code id="phone-tunnel-target">http://127.0.0.1:3148</code> <button id="phone-tunnel-copy" type="button">Copy target</button>. This is the paired-phone endpoint; never use management port 3142 or Companion port 3135.</p>
+<label><input id="phone-tunnel-access" type="checkbox"> Owner-only Access and Protect with Access are set up.</label><button type="submit">Apply public connection</button><p id="phone-tunnel-status" role="status"></p></form></details>
+<details id="phone-address-settings" data-local-disclosure open><summary>HTTPS setup / repair</summary><div id="phone-network-panel">
+<p id="phone-network-current"></p><p id="phone-network-status" role="status"></p><button id="phone-network-refresh" type="button">Check connection</button>
+<h3>1. Trust certificate</h3><p id="phone-authority-status"></p><p id="phone-authority-name"></p><code id="phone-authority-fingerprint"></code>
+<p>For a new setup, create a private trust certificate and install its public certificate on each phone once. Do not trust a certificate unless its fingerprint matches the one displayed here. Signing keys stay private on this PC.</p>
+<label><input id="phone-new-trust-confirm" type="checkbox"> I understand that phones must trust a newly created authority, including if I replace an existing one.</label><button id="phone-root-create" type="button">Create new trust certificate</button>
+<details><summary>Keep trust from an existing setup</summary><p>If your current certificate was created with mkcert or another authority, choose the matching root CA certificate and its unencrypted signing key. This imports them privately; neither key is sent to the phone. For mkcert on Windows, its default folder is %LOCALAPPDATA%\mkcert (or your custom CAROOT folder).</p><label>Root CA certificate<input type="file" id="phone-root-cert-file" accept=".pem,.crt,.cer"></label><label>Root CA signing key<input type="file" id="phone-root-key-file" accept=".pem,.key"></label><button id="phone-root-adopt" type="button">Adopt matching authority</button></details>
+<h3>2. PC address and HTTPS certificate</h3><form id="phone-address-form"><label>LAN connection<select id="phone-lan"></select></label><label>Phone hostname or LAN IP<input id="phone-host" required placeholder="Computer hostname or LAN IP"></label><p>Choose the Wi-Fi/Ethernet network shared with your phone. VPN and virtual adapters are excluded from suggestions. A manual hostname must resolve to this PC. Review the address, then apply to issue and activate its certificate; OBS and other services stay running.</p><button id="phone-address-submit" type="submit">Apply address and certificate</button><p id="phone-address-status" aria-live="polite"></p></form>
+<h3>3. Trust on Android or iPhone</h3><p>If this phone already trusts the same authority, skip installation and open the HTTPS pairing link below. Otherwise use the short-lived setup QR, or transfer the public certificate manually.</p><a id="phone-root-download" href="/api/deck/network/certificate" download hidden>Download public trust certificate</a><button id="phone-trust-transfer" type="button">Show phone setup QR</button><div id="phone-trust-result" hidden><img id="phone-trust-qr" class="hidden" alt="Temporary phone trust setup QR"><a id="phone-trust-link" target="_blank" rel="noreferrer"></a><p id="phone-transfer-fingerprint"></p><button id="phone-trust-close" type="button">Done — close setup link</button></div>
+<p>Android: install the downloaded certificate under Settings → Security / Encryption &amp; credentials → Install certificate → CA certificate. Menu names vary.</p><p>iPhone: install the downloaded profile in Settings → General → VPN &amp; Device Management. Then General → About → Certificate Trust Settings → enable full trust.</p><p>If setup cannot be reached, check the same Wi-Fi (not an isolated guest network), allow Companion on the Windows private network, and permit LAN access in your VPN. Setup uses temporary HTTP port3126 for the public certificate only; the deck uses HTTPS3125. Never port-forward these to the internet.</p><p id="phone-network-message" class="feedback" role="status"></p></div></details><h3>Pairing</h3>        <button id="generate-code" type="button"><i data-lucide="key-round"></i> Generate code</button>
         <div id="pairing-result" class="pairing-result hidden"><strong id="pairing-code"></strong><img id="pairing-qr" alt="Phone deck pairing QR code"><a id="phone-url" target="_blank" rel="noreferrer"></a></div>
         <div id="device-list"></div>
 </section>
@@ -133,6 +144,9 @@
   <script src="/deck/provider-presentation.js"></script>
   <script src="/deck/provider-ui.js"></script>
   <script src="/deck/editor-ui.js"></script>
-  <script src="/deck/app.js?v=4"></script>
+  <script src="/deck/vendor/qr.js"></script>
+  <script src="/deck/phone-network-ui.js"></script>
+  <script src="/deck/phone-tunnel-ui.js"></script>
+  <script src="/deck/app.js?v=5"></script>
 </body>
 </html>

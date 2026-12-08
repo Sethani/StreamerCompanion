@@ -1,6 +1,8 @@
 # Countdown
 
-Show a countdown and multiline finished message in your shared stream overlay. Start, pause, resume and clear it from the dock or Phone Deck. Countdown controls only the timer; use [Stream Launch](../stream-launch/README.md) for guided stream startup.
+Show a countdown and multiline finished message in a standalone or shared stream overlay. Start, pause, resume and clear it from Companion, Universal Dock or Phone Deck. Countdown controls only the timer; use [Stream Launch](../stream-launch/README.md) for guided stream startup.
+
+Requires Companion **1.8.0 or newer**. Open settings directly from Companion; Universal Dock and Phone Deck are optional ways to access controls. Existing settings and native actions are preserved; this update needs no native reimport when the current actions are already installed.
 
 ## Set up
 
@@ -8,9 +10,9 @@ Show a countdown and multiline finished message in your shared stream overlay. S
 2. Install Countdown from **Catalogue**. Expand its **Installed** row and choose **Import into Streamer.bot…** to import the supplied Countdown actions. Back up Streamer.bot before replacing imports. No separate module service is needed.
 3. Choose **Open controls**, or select Countdown in [Universal Dock](../universal-dock/README.md). Press **Load saved state** once after import. The supplied Initialize action also runs at Streamer.bot startup and preserves saved timer settings/state.
 4. Enter whole-number **Hours**, **Minutes** and **Seconds**, plus **Finished text**. Use actual line breaks for a multiline message. Press **Save preset** to keep these choices without restarting the current timer.
-5. Use your existing [Universal Overlay](../universal-overlay/README.md) OBS source. In [Overlay Visibility](../source-modules/README.md), allow Countdown in the intended scenes. Refresh the shared source if needed after first installation; do not add a second countdown source.
+5. For a shared source, use [Universal Overlay](../universal-overlay/README.md) and allow Countdown in [Overlay Visibility](../source-modules/README.md). Alternatively, use Countdown’s own overlay URL as a standalone OBS Browser Source. Choose one display path; do not add a second source if the shared one already shows the timer.
 
-The module requires Companion 1.2.2 or newer and Universal Dock. Shared rendering also uses Universal Overlay and Overlay Visibility.
+Timer controls work without an OBS source. Standalone rendering needs neither Universal Overlay nor Overlay Visibility; shared rendering uses both.
 
 ## Run the timer
 
@@ -45,3 +47,5 @@ If controls are unavailable, check Streamer.bot's WebSocket server and the requi
 Timer settings and state live in Streamer.bot's private globals and are retained by imports/updates. Include them in your private Streamer.bot backup. Guide-only package updates need no native reimport or Companion rebuild.
 
 First-party code/design: Sethani, MIT. No font files or external assets are bundled.
+
+Companion shows settings, native controls, the direct countdown state source and aggregate display separately. Missing display integrations do not block native controls. Enabled-action checks do not confirm that an OBS source is visible. This update preserves native timer/Phone Deck definitions and existing settings.

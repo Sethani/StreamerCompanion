@@ -1,0 +1,935 @@
+{
+  "meta": {
+    "name": "Auto Shoutouts",
+    "author": "Sethani",
+    "version": "1.0.0",
+    "description": "Choose shared follow lists, first-chat policy and shoutout effects.",
+    "autoRunAction": null,
+    "minimumVersion": null
+  },
+  "data": {
+    "actions": [
+      {
+        "id": "ad77c525-a334-4708-9dc8-5842484b77d2",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Engine",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "name": "Execute",
+            "description": "Shared lists, first qualifying chat policy and explicit optional effects.",
+            "references": [
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Core.dll",
+              ".\\Newtonsoft.Json.dll",
+              ".\\Twitch.Common.dll",
+              ".\\Streamer.bot.Plugin.Interface.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Net.Http.dll"
+            ],
+            "precompile": false,
+            "delayStart": false,
+            "saveResultToVariable": false,
+            "saveToVariable": "",
+            "id": "8b49e245-f386-4a75-af50-b4e4f83fd918",
+            "weight": 0,
+            "type": 99999,
+            "parentId": null,
+            "enabled": true,
+            "index": 0,
+            "sourceFile": "auto-shoutouts-engine.cs"
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "0a8a1c14-f8ad-4a00-a125-9e6a9294f4f8",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Initialize",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "76bedff2-80b7-4fa8-80d5-42cbd8e13ab7",
+            "type": 706,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "initialize",
+            "autoType": false,
+            "id": "e9748a83-953a-4ce1-9816-4f65c3ef47a7",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "329d04fe-a563-4798-88f0-bf1ce164b319",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "e1d5f8e0-843e-4635-9ab3-5afcd0305fd5",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Health",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "health",
+            "autoType": false,
+            "id": "670a244d-3d41-4440-b490-fb5e00f9486a",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "74d08c84-15d0-402d-98fe-955a3f602470",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "81a296e8-7c9b-4c30-b3a6-f3345550d131",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Configure",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "configure",
+            "autoType": false,
+            "id": "7c94d034-f43f-477a-afd4-0e107eca0b33",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "e25bd3b5-e368-4236-8942-f7f1ad8a354a",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "66432308-dee2-4341-bd7a-2cfef398507b",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Enable",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "enable",
+            "autoType": false,
+            "id": "5a54e1fb-8683-404d-9301-0ccbdde4b5af",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "ac53ab01-400c-4d12-adff-3256ca058cd6",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "c77c37db-9b0d-4c5a-ac42-c7c64424264a",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Disable",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "disable",
+            "autoType": false,
+            "id": "1979f97f-32a8-486c-a6b1-b0cd095f9458",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "4de01409-b485-48da-b956-3d7e381b4687",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "9861204b-028d-4d01-af37-3c4f86e21963",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Reset Session",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "reset session",
+            "autoType": false,
+            "id": "4742251d-042e-4824-b945-e18eaecf6c84",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "af5d0b18-109d-4cb9-9354-e5b193a8601d",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "0993f9f0-9733-49bb-b687-d430fe9c5f8b",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Sync Follows",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "sync follows",
+            "autoType": false,
+            "id": "d02b4a70-20a9-42bc-8296-454b21e1cc1c",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "02416fcc-a553-4977-81cf-477eb2310289",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "f40cb6f8-56aa-4bc0-85bf-069c31e4f544",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Add",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "add",
+            "autoType": false,
+            "id": "80493c39-9fec-4e7d-8d59-6d75a4d2853c",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "76da54f2-d632-4512-b233-f68f71fd226a",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "a1e4b37a-b55f-455b-b5aa-a98468388048",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Remove",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "remove",
+            "autoType": false,
+            "id": "e52d1f60-fdf8-4396-ab94-981ecc0fb5a5",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "0c9bdc23-9fa8-4c9a-b02c-c09e693aaf23",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "e54ad2bd-519f-4827-b6db-c59c7a485f52",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Exclude",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "exclude",
+            "autoType": false,
+            "id": "5a32cbcb-35e2-494e-9213-304dc5abeb5d",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "8a832741-b195-4fd7-96b2-09fff1dd6a05",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "c554e8b8-a79c-44e3-9d66-62adaadc64e6",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto Shoutouts - Unexclude",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "unexclude",
+            "autoType": false,
+            "id": "776f6616-e1b2-4cf9-a456-4c4f2d340980",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "e4646683-623f-45ea-aa7f-0597f2f81367",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "fe51d068-671e-4bc2-b51b-d68fa8a6f71d",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Auto shoutout chat watcher",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "beab381d-d6e8-4028-99e6-9ef08165e2cf",
+            "type": 133,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "chat",
+            "autoType": false,
+            "id": "dcd2318c-9ae2-40a1-a380-d6a8f8c97fcd",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "0f7e1c58-8a98-4872-9778-de93f452fb29",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "cf59e05a-a939-48af-84cf-b065d8a021c2",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Sync auto shoutout follows",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "commandId": "a3db5643-d6a1-4ae9-96b8-02cd7e3d7513",
+            "id": "30e9ce4c-5971-4282-aa34-a15ef1d551c6",
+            "type": 401,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "command sync follows",
+            "autoType": false,
+            "id": "11a7940e-b29e-4451-9c61-929fc8a672be",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "868de64a-a769-4618-b8c3-494d0c949bc2",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "a54a829d-c2da-4a9c-97c7-09fa74e93c53",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "List auto shoutout follows",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "commandId": "01ce110b-947c-4f65-b8a3-b1d92d28992d",
+            "id": "3e397dec-c227-4147-ae2a-a711f88888e7",
+            "type": 401,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "command list",
+            "autoType": false,
+            "id": "1f81476c-2d33-496c-91d4-01fcdb30c147",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "66fe8772-0466-4d39-adcb-1d407b63dc14",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "8f9d91c6-4f67-4eda-8a5b-d5d3998454e2",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Add auto shoutout user",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "commandId": "18fbfef6-8624-4f04-88a8-78f720e03ec7",
+            "id": "4ef92dcb-9c7e-4799-8cf1-374fec572718",
+            "type": 401,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "command add",
+            "autoType": false,
+            "id": "2a2ca98f-47b5-4ea8-9f83-d93dfbec34c8",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "7f114bb1-2352-4b29-bfea-3dedc1c40cfc",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "b43f180f-d6eb-48f0-921e-7cc900204258",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Remove auto shoutout user",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "commandId": "55f2e50d-c904-4241-b1cc-0d4f94998255",
+            "id": "31e38ced-73e7-484a-aa0d-7a887d1ec681",
+            "type": 401,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "command remove",
+            "autoType": false,
+            "id": "ffba7b58-8680-4ee7-8e11-04e4efac8342",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "0c5a11d9-d212-48aa-adb1-7907b4212185",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "f66b12c6-d6fa-4f31-9820-8874ff0d023a",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Exclude auto shoutout user",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "commandId": "488b11fe-7120-4f9f-aaf1-cef360317321",
+            "id": "c2d65de1-516b-4ba9-849c-232ff0967fd2",
+            "type": 401,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "command exclude",
+            "autoType": false,
+            "id": "38b2f87f-1fc0-4d16-9014-87baa1754f62",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "c8fd7c36-ebf0-42b5-84dd-584abcbe7fe0",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "938b8560-4b1e-4514-a1dc-0af20ae0f6dd",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Unexclude auto shoutout user",
+        "group": "Auto Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "commandId": "3d74bb34-3828-4dca-8843-21a36715d56f",
+            "id": "71aa409c-916a-42ac-986e-59c200033e41",
+            "type": 401,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "autoShoutoutMode",
+            "value": "command unexclude",
+            "autoType": false,
+            "id": "cf23ac78-a4cb-4ae6-b6f2-6fc65eac23f3",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "ad77c525-a334-4708-9dc8-5842484b77d2",
+            "runImmedately": true,
+            "id": "ef54c4fa-2bca-4913-b073-84172d6ca1be",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      }
+    ],
+    "commands": [
+      {
+        "id": "a3db5643-d6a1-4ae9-96b8-02cd7e3d7513",
+        "name": "Sync auto shoutout follows",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!syncfollows",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 5,
+        "userCooldown": 5,
+        "group": "Auto Shoutout",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": [
+          "Moderators"
+        ]
+      },
+      {
+        "id": "01ce110b-947c-4f65-b8a3-b1d92d28992d",
+        "name": "List auto shoutout follows",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!autosolist",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 5,
+        "userCooldown": 5,
+        "group": "Auto Shoutout",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": [
+          "Moderators"
+        ]
+      },
+      {
+        "id": "18fbfef6-8624-4f04-88a8-78f720e03ec7",
+        "name": "Add auto shoutout user",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!autosoadd",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 5,
+        "userCooldown": 5,
+        "group": "Auto Shoutout",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": [
+          "Moderators"
+        ]
+      },
+      {
+        "id": "55f2e50d-c904-4241-b1cc-0d4f94998255",
+        "name": "Remove auto shoutout user",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!autosoremove",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 5,
+        "userCooldown": 5,
+        "group": "Auto Shoutout",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": [
+          "Moderators"
+        ]
+      },
+      {
+        "id": "488b11fe-7120-4f9f-aaf1-cef360317321",
+        "name": "Exclude auto shoutout user",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!autosoexclude",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 5,
+        "userCooldown": 5,
+        "group": "Auto Shoutout",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": [
+          "Moderators"
+        ]
+      },
+      {
+        "id": "3d74bb34-3828-4dca-8843-21a36715d56f",
+        "name": "Unexclude auto shoutout user",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!autosoinclude",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 5,
+        "userCooldown": 5,
+        "group": "Auto Shoutout",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": [
+          "Moderators"
+        ]
+      }
+    ],
+    "queues": [],
+    "timers": [],
+    "websocketServers": [],
+    "websocketClients": []
+  },
+  "version": 24,
+  "exportedFrom": "1.0.7",
+  "minimumVersion": "1.0.0-alpha.1"
+}

@@ -17,6 +17,7 @@ public class FakeCPH {
  public Dictionary<string,object> Arguments=new Dictionary<string,object>();
  public Account Broadcaster=new Account();
  public List<Clip> Clips=new List<Clip>();
+ public HashSet<string> MissingActions=new HashSet<string>();public int Stops;public bool RejectStop,IgnoreStop,LoseStopReply;public bool ActionExists(string name){return !MissingActions.Contains(name);}
  public int Fetches,Plays,FailPrivateWrites,FailPublicWrites; public bool ApiFail,ThrowBeforePlay,FailAfterAccept,RejectRace;
  public string LastError="";
  public T GetGlobalVar<T>(string key,bool persisted){return Globals.ContainsKey(key)?(T)(object)Globals[key]:default(T);}
@@ -30,8 +31,8 @@ public class FakeCPH {
    Plays++;if(ThrowBeforePlay)throw new Exception("Synthetic unknown delivery");
    if(RejectRace){var p=JObject.Parse(Globals["portable.shoutoutClip.state"]);p["payload"]["clip"]=new JObject{{"visible",true},{"hideAtMs",DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()+60000},{"startedAtMs",123}};Globals["portable.shoutoutClip.state"]=p.ToString();}
    args["shoutoutClipMode"]="play";
-  }else if(name=="Shoutout Clips - Stop")args["shoutoutClipMode"]="stop";else throw new Exception("Unexpected native action");
-  bool result=new PlayerOwner.CPHInline{CPH=this,args=args}.Execute();if(FailAfterAccept){FailAfterAccept=false;FailPrivateWrites=1;}return result;
+  }else if(name=="Shoutout Clips - Stop"){Stops++;if(RejectStop||IgnoreStop)return !RejectStop;args["shoutoutClipMode"]="stop";}else throw new Exception("Unexpected native action");
+  bool result=new PlayerOwner.CPHInline{CPH=this,args=args}.Execute();if(LoseStopReply&&name=="Shoutout Clips - Stop")throw new Exception("Synthetic lost Stop reply");if(FailAfterAccept){FailAfterAccept=false;FailPrivateWrites=1;}return result;
  }
  public void WebsocketBroadcastJson(string text){}public void LogInfo(string text){}public void LogWarn(string text){}public void LogError(string text){LastError=text;}
 }
@@ -44,6 +45,14 @@ public static class Checks {
  static void Stop(FakeCPH f){new PlayerOwner.CPHInline{CPH=f,args=new Dictionary<string,object>{{"shoutoutClipMode","stop"}}}.Execute();}
  static FakeCPH Fixture(int count=3){var f=new FakeCPH();for(int i=0;i<count;i++)f.Clips.Add(new Clip{Id="Clip"+i,Title="Synthetic "+i,CreatedAt=DateTime.UtcNow.AddDays(-i-1)});new PlayerOwner.CPHInline{CPH=f,args=new Dictionary<string,object>{{"shoutoutClipMode","initialize"}}}.Execute();Assert(Run(f,"initialize"),"Initialize");return f;}
  public static void RunAll(){
+  Func<FakeCPH> recoveryPlaying=()=>{var entry=Fixture();Run(entry,"refresh");Assert(Run(entry,"play next"),"Prepare recovery");return entry;};
+  foreach(string action in new[]{"Shoutout Clips - Engine","Shoutout Clips - Stop"}){var entry=recoveryPlaying();entry.MissingActions.Add(action);Assert(!Run(entry,"stop")&&entry.Stops==0&&Private(entry)["last"] is JObject,"Missing Stop helper must preserve accepted history");entry.MissingActions.Clear();Assert(Run(entry,"stop")&&entry.Stops==1,"Restored helper explicit recovery");}
+  foreach(bool reject in new[]{true,false}){var entry=recoveryPlaying();entry.RejectStop=reject;entry.IgnoreStop=!reject;Assert(!Run(entry,"stop")&&entry.Stops==1&&(bool)Private(entry)["last"]["stopAttempted"],"Unknown Stop lost durable claim");Run(entry,"initialize");Assert(!Run(entry,"stop")&&entry.Stops==1,"Restart resent unknown Stop");entry.RejectStop=entry.IgnoreStop=false;Stop(entry);Assert(Run(entry,"stop")&&entry.Stops==1&&(bool)Private(entry)["last"]["stopConfirmed"],"Manual cleanup did not reconcile without resend");}
+  var lostStop=recoveryPlaying();lostStop.LoseStopReply=true;Assert(Run(lostStop,"stop")&&lostStop.Stops==1,"Lost Stop reply with confirmed readback failed");
+  var missingPlayer=recoveryPlaying();string playerSaved=missingPlayer.Globals["portable.shoutoutClip.state"];missingPlayer.Globals.Remove("portable.shoutoutClip.state");Assert(!Run(missingPlayer,"stop")&&missingPlayer.Stops==0&&Private(missingPlayer)["last"] is JObject,"Missing player treated as idle");missingPlayer.Globals["portable.shoutoutClip.state"]=playerSaved;Assert(Run(missingPlayer,"stop"),"Player state restored");
+  var wrongPlayer=recoveryPlaying();var wrongState=JObject.Parse(wrongPlayer.Globals["portable.shoutoutClip.state"]);wrongState["feature"]="wrong-owner";wrongPlayer.Globals["portable.shoutoutClip.state"]=wrongState.ToString();Assert(!Run(wrongPlayer,"stop")&&wrongPlayer.Stops==0&&Private(wrongPlayer)["last"] is JObject,"Wrong owner state authorized Stop");
+  var corruptPlayer=recoveryPlaying();corruptPlayer.Globals["portable.shoutoutClip.state"]="{synthetic-secret-owner";Assert(!Run(corruptPlayer,"stop")&&corruptPlayer.Stops==0&&!corruptPlayer.Globals["portable.selfClips.state"].Contains("synthetic-secret-owner"),"Corrupt player state lost privacy/authorized Stop");
+  var replacement=recoveryPlaying();var changed=JObject.Parse(replacement.Globals["portable.shoutoutClip.state"]);changed["payload"]["clip"]["startedAtMs"]=9999999999999L;replacement.Globals["portable.shoutoutClip.state"]=changed.ToString();Assert(Run(replacement,"stop")&&replacement.Stops==0&&(bool)JObject.Parse(replacement.Globals["portable.shoutoutClip.state"])["payload"]["clip"]["visible"],"Stopped replacement playback");
   var f=Fixture();Assert(f.Fetches==0&&f.Plays==0,"Initialization must not look up or play clips");Assert(Run(f,"refresh"),"Refresh");Assert((int)State(f)["eligibleCount"]==3,"Catalogue count");
   var selected=new HashSet<string>();string last=null,firstRequest=Id();
   for(int i=0;i<3;i++){bool played=Run(f,"play next",i==0?firstRequest:Id());Assert(played,"Play: "+f.LastError);string id=(string)State(f)["lastClipId"];Assert(selected.Add(id),"Repeat inside cycle");last=id;if(i==0){int calls=f.Plays;Assert(Run(f,"play next",firstRequest)&&f.Plays==calls,"Exact request replay dispatched twice");Assert(!Run(f,"play next"),"Busy player silently replaced");}Stop(f);}

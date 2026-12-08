@@ -1,5 +1,7 @@
 # Universal Dock
 
+Universal Dock is an optional controls container. Other modules can open settings directly from Companion. This version requires Companion **1.5.0 or newer** for host-owned shared assets.
+
 Use installed module controls and Help together inside OBS. Search by module name/category and keep favorites synchronized with Companion.
 
 ## What you need
@@ -36,7 +38,7 @@ Shared favorites are saved privately by Companion. The dock page contains no ins
 
 Choose **Help** to read installed guides or Getting started. Use search, contents links and Back to navigate. **Controls** returns without closing the selected controls or discarding unsaved input.
 
-Guides can be read while a module is stopped or Streamer.bot is disconnected. Universal Dock 1.1.4 requires Companion 1.4.1 or later for built-in Help. Update Companion first; older hosts reject this Dock update.
+Guides can be read while a module is stopped or Streamer.bot is disconnected. Universal Dock 1.2.0 requires Companion 1.5.0 or later for host-owned shared assets and built-in Help. Update Companion first; older hosts reject this Dock update.
 
 **Tests** is a separate link on Universal Dock's Companion row. Tests run only on explicit clicks; state-changing tests ask for confirmation. Some affect real OBS/audio outputs, so use them deliberately off-stream. Normal picker/help/favorite use does not run feature tests.
 
