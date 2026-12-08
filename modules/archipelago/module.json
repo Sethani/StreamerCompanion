@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "archipelago",
   "name": "Archipelago",
-  "version": "1.0.12",
+  "version": "1.2.0",
   "description": "Choose Controller rooms and slots for a clean progress, logic and activity overlay.",
   "author": "Sethani",
   "license": "MIT",
@@ -11,17 +11,16 @@
     "requiredActions": []
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.0.0"
-    },
+    "modules": {},
     "optionalModules": {
       "universal-overlay": "^1.0.0",
-      "source-modules": "^1.0.0"
+      "source-modules": "^1.0.0",
+      "universal-dock": "^1.0.0"
     },
     "capabilities": {
       "embedded-node": "required"
     },
-    "companion": ">=1.3.1"
+    "companion": ">=1.8.0"
   },
   "service": {
     "apiVersion": 1,
@@ -48,7 +47,9 @@
     ],
     "actions": [],
     "dependencies": [],
-    "optionalDependencies": [],
+    "optionalDependencies": [
+      "universal-dock"
+    ],
     "settings": [
       "room",
       "slots",
@@ -180,10 +181,41 @@
     "externalSetup": [
       {
         "id": "archipelago-controller",
-        "name": "Archipelago Controller Room data API",
-        "required": true
+        "name": "Archipelago Controller Room data API (live input only)",
+        "required": false
       }
     ]
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "settings",
+      "name": "Settings and saved selections",
+      "service": true
+    },
+    {
+      "id": "display",
+      "name": "Direct renderer",
+      "service": true
+    },
+    {
+      "id": "live",
+      "name": "Selected room data",
+      "service": true,
+      "health": [
+        "brokerConnected",
+        "configured",
+        "hasSelectedSlots"
+      ]
+    },
+    {
+      "id": "aggregate",
+      "name": "Universal Overlay integration",
+      "service": true,
+      "modules": {
+        "universal-overlay": "^1.0.0",
+        "source-modules": "^1.0.0"
+      }
+    }
+  ]
 }

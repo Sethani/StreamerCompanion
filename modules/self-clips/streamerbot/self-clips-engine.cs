@@ -32,7 +32,7 @@ public class CPHInline
         int count = clips.Count(c => used.Contains((string)c["id"]));
         JObject pending = account["pending"] as JObject;
         int offset = Math.Max(0, Math.Min((int?)account["offset"] ?? 0, Math.Max(0, clips.Count - 1)));
-        JObject payload = new JObject { ["phoneDeckVersion"] = 1, ["ownerLogin"] = login, ["cycle"] = account["cycle"], ["eligibleCount"] = clips.Count, ["usedCount"] = count, ["remainingCount"] = clips.Count - count,
+        JObject payload = new JObject { ["phoneDeckVersion"] = 1, ["recoveryProtocol"] = 1, ["ownerLogin"] = login, ["cycle"] = account["cycle"], ["eligibleCount"] = clips.Count, ["usedCount"] = count, ["remainingCount"] = clips.Count - count,
             ["lastTitle"] = account["last"]?["title"] ?? "", ["lastClipId"] = account["last"]?["id"] ?? "", ["lastStatus"] = account["lastStatus"] ?? "Not requested", ["lastError"] = account["lastError"] ?? "",
             ["pendingRequestId"] = pending?["requestId"] ?? "", ["lastRefreshAtMs"] = account["lastRefreshAtMs"] ?? 0, ["phoneDeckResults"] = account["results"].DeepClone(),
             ["view"] = new JObject { ["offset"] = offset, ["total"] = clips.Count, ["clips"] = new JArray(clips.Skip(offset).Take(50).Select(c => new JObject { ["id"] = c["id"], ["title"] = c["title"], ["used"] = used.Contains((string)c["id"]) })) } };
@@ -74,9 +74,9 @@ public class CPHInline
                     }
                 }
                 else if (mode == "stop") {
-                    Reconcile(account); JObject last = account["last"] as JObject;
-                    if (last == null || (long?)last["startedAtMs"] == null) throw new Exception("No self clip playback to stop.");
-                    CPH.SetArgument("startedAtMs", (long)last["startedAtMs"]); CPH.RunAction("Shoutout Clips - Stop", true);
+                    Reconcile(account);
+                    if (account["pending"] is JObject) throw new Exception("Playback acceptance is unconfirmed. Resolve/check the player before stopping; no request was replayed.");
+                    StopOwned(root, account);
                 }
                 else if (mode == "resolve pending") { Reconcile(account); if (account["pending"] is JObject) throw new Exception("Playback outcome remains unknown. Check the player; do not retry automatically."); }
                 else if (mode == "show clips") { int offset; if (!Int32.TryParse(Arg("offset"), out offset) || offset < 0) throw new Exception("Invalid clip page."); account["offset"] = offset; }
@@ -97,7 +97,7 @@ public class CPHInline
                         else if (original == null && (int?)saved["schemaVersion"] == 1 && saved["accounts"] is JObject) { original = Fresh(); saved["accounts"][broadcaster.UserId] = original; }
                         if (original != null) {
                             if ((string)original["results"]?[request]?["status"] == "completed") { try { Publish(original, login); } catch { } return true; }
-                            Result(original, request, original["pending"] is JObject ? "unknown" : "failed", error.Message);
+                            Result(original, request, original["pending"] is JObject || (bool?)original["last"]?["stopAttempted"] == true && (bool?)original["last"]?["stopConfirmed"] != true ? "unknown" : "failed", error.Message);
                             Save(saved); Publish(original, login);
                         }
                     } catch { /* No durable success is reported after persistence failure. */ }
@@ -141,6 +141,29 @@ public class CPHInline
         }
     }
     private JObject Player() { return Read(PlayerKey)?["payload"] as JObject ?? new JObject(); }
+    private bool LastVisible(JObject last) {
+        JObject envelope; try { envelope = Read(PlayerKey); } catch { throw new Exception("Clip player state could not be verified. Saved history retained; check that player manually."); }
+        var payload = envelope?["payload"]; var clip = payload?["clip"] as JObject;
+        if ((int?)envelope?["schemaVersion"] != 1 || (string)envelope?["feature"] != "shoutoutClip" || (int?)payload?["rendererProtocol"] != 1 || clip?["visible"]?.Type != JTokenType.Boolean)
+            throw new Exception("Clip player state is unavailable or unverified. Saved history retained; nothing was stopped.");
+        if ((bool)clip["visible"] == false) return false;
+        long start = (long?)clip["startedAtMs"] ?? 0; if (start <= 0) throw new Exception("Clip playback identity is unavailable; nothing was stopped.");
+        return start == (long)last["startedAtMs"];
+    }
+    private void StopOwned(JObject root, JObject account) {
+        var last = account["last"] as JObject;
+        if (((long?)last?["startedAtMs"] ?? 0) <= 0) throw new Exception("No accepted self clip playback to stop.");
+        if (LastVisible(last)) {
+            if ((bool?)last["stopAttempted"] == true) throw new Exception("Previous Stop is unconfirmed. Stop/check the clip player directly, then use Stop again. No resend was attempted.");
+            if (!CPH.ActionExists("Shoutout Clips - Engine") || !CPH.ActionExists("Shoutout Clips - Stop")) throw new Exception("Clip player Stop imports are missing. History retained; restore them or inspect the player manually.");
+            last["stopAttempted"] = true; Save(root);
+            CPH.SetArgument("startedAtMs", (long)last["startedAtMs"]);
+            try { CPH.RunAction("Shoutout Clips - Stop", true); } catch { }
+            if (LastVisible(last)) throw new Exception("Clip Stop is unconfirmed. History retained; no automatic resend was attempted.");
+        }
+        last["stopConfirmed"] = true;
+        account["lastStatus"] = "Stopped or no longer owned; replacement playback kept";
+    }
     private void Reconcile(JObject account)
     {
         JObject pending = account["pending"] as JObject; if (pending == null) return;
@@ -161,7 +184,7 @@ public class CPHInline
         JArray catalogue = (JArray)account["catalogue"];
         if (catalogue.Count == 0) throw new Exception("Refresh your clips first; no eligible clips are available.");
         JObject player = Player();
-        if ((int?)player["selfClipRequestProtocol"] != 1 || (int?)player["durationProtocol"] != 1) throw new Exception("Import Shoutout Clips 2.2.1 actions and initialize that player first.");
+        if ((int?)player["selfClipRequestProtocol"] != 1 || (int?)player["durationProtocol"] != 1 || (int?)player["rendererProtocol"] != 1) throw new Exception("Import Shoutout Clips 2.4.0 actions and initialize that player first.");
         if ((bool?)player["clip"]?["visible"] == true && (long?)player["clip"]?["hideAtMs"] > Now()) throw new Exception("The clip player is busy. Stop it or wait before requesting the next clip.");
         var used = new HashSet<string>(((JArray)account["used"]).Values<string>());
         var available = catalogue.Where(c => !used.Contains((string)c["id"])).ToList();

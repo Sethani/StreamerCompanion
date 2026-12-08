@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "id": "named-timers",
   "name": "Named Timers",
-  "version": "1.0.3",
-  "description": "Create named timers and manage queued language timing with chat and shared-overlay controls.",
+  "version": "1.5.0",
+  "description": "Create named timers with optional chat replies, audience display and queued language rewards.",
   "author": "Sethani",
   "license": "MIT",
   "documentation": "README.md",
@@ -19,21 +19,41 @@
       "Timers - Publish Overlay State",
       "Named Timers - Queue Language",
       "Named Timers - Check Languages",
-      "Named Timers - Language Trigger Adapter"
+      "Named Timers - Language Trigger Adapter",
+      "Named Timers - Set Owned Timer",
+      "Named Timers - Clear Owned Timer",
+      "Named Timers - Send Chat",
+      "Named Timers - Basic Chat"
     ],
-    "importFile": "streamerbot/named-timers.sb"
+    "importFile": "streamerbot/named-timers.sb",
+    "chatDelivery": {
+      "senderAction": "Named Timers - Send Chat",
+      "senderId": "f308bc2a-0380-4e90-a2b7-aaad72e6c046",
+      "basicAction": "Named Timers - Basic Chat",
+      "basicId": "f330ac36-0624-4117-a132-4cd789562708",
+      "routingAction": "Chat - All Platforms",
+      "group": "Named Timers",
+      "feature": "namedTimersChatDelivery",
+      "policyKey": "portable.chatDelivery.named-timers.policy",
+      "stateKey": "portable.chatDelivery.named-timers.state",
+      "routingRequirements": [
+        "Chat - All Platforms",
+        "Chat - Twitch",
+        "Chat - Engine",
+        "Chat - Twitch Send"
+      ]
+    }
   },
   "dependencies": {
-    "modules": {
-      "chat-routing": "^1.0.1",
-      "universal-dock": "^1.1.0"
-    },
+    "modules": {},
     "optionalModules": {
       "source-modules": "^1.0.0",
-      "universal-overlay": "^1.0.0"
+      "universal-overlay": "^1.0.0",
+      "universal-dock": "^1.1.0",
+      "chat-routing": "^1.0.1"
     },
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.9.0"
   },
   "web": {
     "root": "web",
@@ -58,16 +78,17 @@
       "Timer_Command",
       "Timers - Publish Overlay State",
       "Named Timers - Queue Language",
-      "Named Timers - Check Languages"
+      "Named Timers - Check Languages",
+      "Named Timers - Send Chat"
     ],
     "dependencies": [
-      "chat-routing",
-      "universal-dock",
       "streamerbot-websocket"
     ],
     "optionalDependencies": [
       "source-modules",
-      "universal-overlay"
+      "universal-overlay",
+      "universal-dock",
+      "chat-routing"
     ],
     "settings": [
       "command",
@@ -176,7 +197,165 @@
           "fields": []
         }
       ]
+    },
+    "transports": [
+      {
+        "feature": "namedTimersChatDelivery",
+        "stateKey": "portable.chatDelivery.named-timers.state",
+        "actionPrefix": "Named Timers"
+      }
+    ],
+    "chatDelivery": {
+      "feature": "namedTimersChatDelivery"
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "controls",
+      "name": "Named timer controls",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Timer_Add"
+        ]
+      }
+    },
+    {
+      "id": "deadlines",
+      "name": "Timer expiry checks",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Timer_Check"
+        ]
+      }
+    },
+    {
+      "id": "commands",
+      "name": "Native timer commands",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Timer_Command"
+        ]
+      }
+    },
+    {
+      "id": "owned",
+      "name": "Owned audience timers",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Named Timers - Set Owned Timer",
+          "Named Timers - Clear Owned Timer"
+        ]
+      }
+    },
+    {
+      "id": "display",
+      "name": "Direct timer display",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Timers - Publish Overlay State"
+        ]
+      }
+    },
+    {
+      "id": "language",
+      "name": "Optional language reward queue",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Named Timers - Queue Language",
+          "Named Timers - Check Languages",
+          "Named Timers - Language Trigger Adapter"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Republish timer status",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Named Timers - Health"
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "name": "Basic Twitch replies",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Send Chat",
+          "Named Timers - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "routing",
+      "name": "Optional routed replies",
+      "streamerbot": true,
+      "modules": {
+        "chat-routing": "^1.0.1"
+      },
+      "actions": {
+        "named-timers": [
+          "Named Timers - Send Chat"
+        ],
+        "chat-routing": [
+          "Chat - All Platforms",
+          "Chat - Twitch",
+          "Chat - Engine",
+          "Chat - Twitch Send"
+        ]
+      }
+    },
+    {
+      "id": "aggregate",
+      "name": "Optional aggregate timer display",
+      "streamerbot": true,
+      "modules": {
+        "source-modules": "^1.0.0",
+        "universal-overlay": "^1.3.0"
+      },
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine",
+          "Module Routing - Scene Changed"
+        ]
+      }
+    },
+    {
+      "id": "chat-settings",
+      "name": "Chat delivery settings",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize",
+      "streamerbot": true,
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Named Timers - Initialize"
+        ]
+      }
+    }
+  ]
 }

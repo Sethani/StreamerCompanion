@@ -1,0 +1,125 @@
+{
+  "notice": "third-party/phone-network.txt",
+  "sources": [
+    {
+      "url": "https://github.com/PeculiarVentures/x509",
+      "version": "3.1.0"
+    },
+    {
+      "url": "https://github.com/soldair/node-qrcode",
+      "version": "1.5.4"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "reflect-metadata",
+      "version": "0.2.2",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "@peculiar/asn1-schema",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/utils",
+      "version": "4.1.1",
+      "license": "MIT"
+    },
+    {
+      "name": "asn1js",
+      "version": "4.1.0",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "name": "@peculiar/asn1-x509",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-cms",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-x509-attr",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-ecc",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-rsa",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "tslib",
+      "version": "1.14.1",
+      "license": "0BSD"
+    },
+    {
+      "name": "tsyringe",
+      "version": "4.10.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-pkcs9",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-pfx",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-pkcs8",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-x509-post-quantum",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-asym-key",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/asn1-csr",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "@peculiar/x509",
+      "version": "3.1.0",
+      "license": "MIT"
+    },
+    {
+      "name": "qrcode",
+      "version": "1.5.4",
+      "license": "MIT"
+    },
+    {
+      "name": "dijkstrajs",
+      "version": "1.0.3",
+      "license": "MIT"
+    }
+  ],
+  "files": [
+    {
+      "path": "service/vendor/certificates.cjs",
+      "sha256": "45d46220a32dc57eb40f857c0c97fcd46d93d1458bee15e684a58a2f0938a253"
+    },
+    {
+      "path": "service/public/vendor/qr.js",
+      "sha256": "bb8e9fb40aab6018078e9d5852f485fe6a05afef5aa2e26effbc70be86d047fd"
+    }
+  ]
+}

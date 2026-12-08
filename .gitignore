@@ -1,5 +1,6 @@
 node_modules/
 companion/out/
+/out/
 dist/
 .env
 .env.*
@@ -8,3 +9,13 @@ dist/
 *.sqlite*
 module-data/
 output/
+
+# Local certificate identities and credential stores; examples remain source.
+*.key
+*.pem
+*.pfx
+*.p12
+**/tls/
+*.pid
+*.tmp
+*.bak

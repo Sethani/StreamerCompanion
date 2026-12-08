@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "scene-bindings",
   "name": "Scene Links",
-  "version": "2.0.4",
+  "version": "2.3.0",
   "description": "Link OBS program scenes to Twitch category changes and Windows window focus.",
   "author": "Sethani",
   "license": "MIT",
@@ -23,12 +23,12 @@
     "importFile": "streamerbot/scene-links.sb"
   },
   "dependencies": {
-    "modules": {
+    "modules": {},
+    "optionalModules": {
       "universal-dock": "^1.1.1"
     },
-    "optionalModules": {},
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.9.0"
   },
   "web": {
     "root": "web"
@@ -52,12 +52,13 @@
       "Scene Links - Scene Changed"
     ],
     "dependencies": [
-      "streamerbot-websocket",
-      "obs-websocket",
-      "windows-powershell"
+      "streamerbot-websocket"
     ],
     "optionalDependencies": [
-      "twitch-broadcaster-token"
+      "twitch-broadcaster-token",
+      "universal-dock",
+      "obs-websocket",
+      "windows-powershell"
     ],
     "settings": [
       "sceneBindings"
@@ -146,5 +147,74 @@
       ]
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "settings",
+      "name": "Save scene links",
+      "streamerbot": true,
+      "actions": {
+        "scene-bindings": [
+          "Scene Links - Engine",
+          "Scene Links - Save"
+        ]
+      }
+    },
+    {
+      "id": "inventory",
+      "name": "Refresh inventories",
+      "streamerbot": true,
+      "actions": {
+        "scene-bindings": [
+          "Scene Links - Engine",
+          "Scene Links - Refresh"
+        ]
+      }
+    },
+    {
+      "id": "automation",
+      "name": "OBS scene-change actions",
+      "streamerbot": true,
+      "actions": {
+        "scene-bindings": [
+          "Scene Links - Engine",
+          "Scene Links - Scene Changed",
+          "Scene Links - Apply"
+        ]
+      }
+    },
+    {
+      "id": "focus",
+      "name": "Optional window focus",
+      "streamerbot": true,
+      "actions": {
+        "scene-bindings": [
+          "Scene Links - Engine",
+          "Scene Links - Test Focus"
+        ]
+      }
+    },
+    {
+      "id": "category",
+      "name": "Optional Twitch category",
+      "streamerbot": true,
+      "actions": {
+        "scene-bindings": [
+          "Scene Links - Engine",
+          "Scene Links - Test Category"
+        ]
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize",
+      "streamerbot": true,
+      "actions": {
+        "scene-bindings": [
+          "Scene Links - Engine",
+          "Scene Links - Initialize"
+        ]
+      }
+    }
+  ]
 }

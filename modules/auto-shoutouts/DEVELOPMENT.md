@@ -1,0 +1,19 @@
+# Auto Shoutouts developer notes
+
+The single native engine owns configuration, list mutations, eligibility and automatic effects. Stable legacy watcher and six administrative action IDs now delegate to it; command IDs are retained. Existing manual/raid orchestration remains outside this slice and keeps using the transient session ledger. BRB remains an independent read-only consumer of the followed/exclusion globals; refreshing its clip cache is separate from refreshing this list.
+
+Private schema 1 stores configuration plus 128 bounded request outcomes. The public envelope uses `portable.autoShoutouts.state`. Settings/list hashes detect stale saves including mutations made outside the new editor. First-chat effects persist an intent before updating the transient session ledger or dispatching. Unknown results never retry. List changes/session clears also claim before mutating their separate shared global. Save failures must not send effects. The native engine gate serializes its own callers; retained external manual/raid callers remain a known separate writer of the shared session ledger.
+
+Fresh settings are paused. Adoption must inspect the current watcher enablement and seed equivalent reviewed settings before activating the replacement watcher; never infer enablement from presence of lists. Keep current followed/manual/excluded values and transient session eligibility, and back up native actions/global state. Module installation alone does not import or initialize actions. There is no public private-settings import control.
+
+Native HTTP clients use fixed official Twitch endpoints or the installed Local AI loopback endpoint, bounded responses/timeouts, no redirects and no logged tokens, prompts or Twitch response bodies. Follow pagination must complete before a single list replacement. Existing manual lists and exclusions never clear implicitly.
+
+Tests: `node companion/scripts/test-auto-shoutouts.js`, `pwsh -NoProfile -File companion/scripts/test-auto-shoutouts-engines.ps1`, `node companion/scripts/test-auto-shoutouts-browser.js`. Use disposable native fixtures. Real chat/official shoutouts/clip playback require an explicitly chosen operator acceptance step; setup and reconnect tests send no real effects.
+
+## 1.3.0 optional effects
+
+Companion >=1.9.0 evaluates scoped action states for automation, Basic, optional Routing and clip integration. Browser registry refresh is read-only and never sends a sample, saves a choice or hydrates drafts. Known pinned Routing policy is shown separately from Basic support. AI backend eligibility remains the existing request-time status check with deterministic fallback. Native ClipProblem checks action presence and initialized schema/rendererProtocol before fetching clips and again through every PlayClip call; it does not claim native ActionExists verifies the enabled flag. Missing/old clip integrations retain one-attempt session semantics and do not block other selected effects or retry them. Native import required; shared lists, settings schema, commands, action IDs and Phone declarations unchanged.
+
+## Maintenance scopes in 1.4
+
+Each administrative wrapper has its own Engine scope. Watcher/delivery/player integrations remain separate. Direct Pause invokes Disable rather than saving a replacement configuration. Membership-mode selection updates the per-wrapper button gate; requests retain expected-list revision and existing native durable intent/result logic. Reset and follow refresh retain their explicit confirmations. Sync import readiness is not a network credential/permission check. No native code/schema/action/trigger IDs or Phone declarations changed. check:auto-shoutouts-recovery covers actual Host/Phone minimal maintenance, each own target/Engine missing-disabled-unknown, preserved session/shared-list state, native no-effects/all-or-nothing refresh, and hidden browser Pause/list/reset/draft/confirmation/Engine-denial behavior.

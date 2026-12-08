@@ -35,10 +35,12 @@ async function serviceAction(id, operation) { services = await window.companion.
 function updateInstalled(entry, item) {
   const { row, quick, actions } = entry; const s = item.service, state = s?.state;
   row.classList.toggle('service', Boolean(s)); if (s) row.dataset.serviceId = s.manifest.id;
-  text(entry.badges, (labels[item.state] || item.state || '') + (state ? ' · ' + state.status : ''));
+  const status = !developerTools && item.state === 'ready' && state ? state.status !== 'running' ? ({ stopped: 'Stopped', starting: 'Starting', error: 'Needs attention', conflict: 'Needs attention' }[state.status] || state.status) : state.endpoint?.configured === false ? 'Setup needed' : state.endpoint?.ready === false ? 'Unavailable' : 'Ready' : labels[item.state] || item.state || '';
+  text(entry.badges, status + (developerTools && state ? ' · ' + state.status : ''));
   entry.badges.classList.toggle('warning', N.attention(item));
   const problem = item.error || item.problem || (item.missingActions?.length ? 'Missing Streamer.bot actions: ' + item.missingActions.join(', ') : '') || state?.error || (s && !s.dependencies.ready ? s.dependencies.missingRequired.length ? 'Missing: ' + s.dependencies.missingRequired.join(', ') : 'Waiting for: ' + (s.dependencies.waitingRequired || []).join(', ') : '') || (state?.endpoint?.configured === false ? 'Service configuration needed.' : '') || (state?.status === 'running' && state.endpoint?.ready === false ? 'Service endpoint unavailable.' : '') || (item.state === 'configuration-required' ? 'Configuration needed.' : '') || (item.state === 'verification-unavailable' ? 'Start Streamer.bot to verify this module.' : '');
-  text(entry.problem, problem); entry.problem.hidden = !problem;
+  const visibleProblem = developerTools ? problem : CompanionIntegrations.problem(item, problem);
+  text(entry.problem, visibleProblem); entry.problem.hidden = !visibleProblem;
   slot(quick, 'controls', 'Open controls', () => window.companion.moduleLink(item.id, 'controls'), Boolean(item.ui?.nodeUrl));
   slot(quick, 'start', 'Start', () => serviceAction(s.manifest.id, 'start'), Boolean(s), Boolean(state?.pid) || state?.status === 'running' || !s?.dependencies.ready);
   slot(quick, 'stop', 'Stop', () => serviceAction(s.manifest.id, 'stop'), Boolean(s), !state?.pid);
@@ -62,7 +64,7 @@ function updateInstalled(entry, item) {
   }
   if (entry.serviceBody) entry.serviceBody.hidden = !s;
   if (s) {
-    entry.pre.parentElement.hidden = !developerTools; entry.meta.hidden = !developerTools;
+    entry.pre.parentElement.hidden = !developerTools; entry.meta.hidden = !developerTools; entry.health.hidden = !developerTools;
     entry.checkbox.checked = s.autoStart;
     const health = [];
     for (const name of ['production', 'shadow', 'endpoint']) if (state[name]) health.push(name + ': ' + (state[name].ready ? 'Ready' : 'Unavailable') + ' :' + state[name].port);
@@ -94,7 +96,7 @@ function renderList(kind, items) {
     if (!group) { const node = el('details', 'category'), summary = el('summary'), body = el('div', 'category-body'); node.append(summary, body); group = { node, summary, body }; groupMaps[kind].set(category, group); node.addEventListener('toggle', () => { if (!$('#' + kind + '-search').value) { view.groups[kind + ':' + category] = node.open; persist(); } }); }
     group.node.hidden = false; group.node.open = query.trim() ? true : view.groups[kind + ':' + category] !== false;
     const entry = rowMaps[kind].get(item.id) || createRow(kind, item.id);
-    text(entry.disclosure, item.name + (item.version ? ' · ' + item.version : '')); text(entry.description, item.description);
+    text(entry.disclosure, item.name + (developerTools && item.version ? ' · ' + item.version : '')); text(entry.description, item.description);
     text(entry.star, favorites.has(item.id) ? '★' : '☆'); entry.star.setAttribute('aria-pressed', String(favorites.has(item.id))); entry.star.setAttribute('aria-label', (favorites.has(item.id) ? 'Unfavorite ' : 'Favorite ') + item.name);
     if (kind === 'installed') updateInstalled(entry, item); else updateCatalog(entry, item);
     entry.row.hidden = false;

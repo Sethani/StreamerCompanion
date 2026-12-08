@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "shoutout-clips",
   "name": "Shoutout Clips",
-  "version": "2.2.1",
+  "version": "2.5.0",
   "description": "Play selected Twitch clips with saved duration, mute, layout and title styling.",
   "author": "Sethani",
   "license": "MIT",
@@ -15,20 +15,20 @@
       "Shoutout Clips - Health",
       "Shoutout Clips - Configure",
       "Shoutout Clips - Play",
-      "Shoutout Clips - Stop"
+      "Shoutout Clips - Stop",
+      "Shoutout Clips - Renderer"
     ],
     "importFile": "streamerbot/shoutout-clips.sb"
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.1.1"
-    },
+    "modules": {},
     "optionalModules": {
       "source-modules": "^1.0.0",
-      "universal-overlay": "^1.0.0"
+      "universal-overlay": "^1.0.0",
+      "universal-dock": "^1.1.1"
     },
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.9.0"
   },
   "web": {
     "root": "web",
@@ -47,12 +47,17 @@
     "actions": [
       "Shoutout Clips - Configure",
       "Shoutout Clips - Play",
-      "Shoutout Clips - Stop"
+      "Shoutout Clips - Stop",
+      "Shoutout Clips - Renderer"
     ],
     "dependencies": [
       "streamerbot-websocket"
     ],
-    "optionalDependencies": [],
+    "optionalDependencies": [
+      "universal-dock",
+      "universal-overlay",
+      "source-modules"
+    ],
     "settings": [
       "layout",
       "maximumDuration",
@@ -235,7 +240,60 @@
           "fields": []
         }
       ]
-    }
+    },
+    "links": [
+      {
+        "name": "Direct clip display",
+        "path": "/overlay/index.html"
+      }
+    ]
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "configuration",
+      "name": "Open media settings"
+    },
+    {
+      "id": "playback",
+      "name": "Playback actions and renderer protocol",
+      "streamerbot": true,
+      "actions": {
+        "shoutout-clips": [
+          "Shoutout Clips - Engine",
+          "Shoutout Clips - Play",
+          "Shoutout Clips - Stop",
+          "Shoutout Clips - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "aggregate-display",
+      "name": "Playback through Universal Overlay",
+      "streamerbot": true,
+      "actions": {
+        "shoutout-clips": [
+          "Shoutout Clips - Engine",
+          "Shoutout Clips - Play",
+          "Shoutout Clips - Stop",
+          "Shoutout Clips - Renderer"
+        ]
+      },
+      "modules": {
+        "universal-overlay": "^1.0.0",
+        "source-modules": "^1.0.0"
+      }
+    },
+    {
+      "id": "operation-configure",
+      "name": "Configure",
+      "streamerbot": true,
+      "actions": {
+        "shoutout-clips": [
+          "Shoutout Clips - Engine",
+          "Shoutout Clips - Configure"
+        ]
+      }
+    }
+  ]
 }

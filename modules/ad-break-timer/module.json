@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 2,
+  "id": "ad-break-timer",
+  "name": "Ad Break Timer",
+  "version": "1.2.0",
+  "description": "Optionally show confirmed Twitch ad time remaining using Named Timers.",
+  "author": "Sethani",
+  "license": "MIT",
+  "documentation": "README.md",
+  "developerDocumentation": "DEVELOPMENT.md",
+  "configurationRequired": false,
+  "streamerbot": {
+    "requiredActions": [
+      "Ad Break Timer - Engine",
+      "Ad Break Timer - Initialize",
+      "Ad Break Timer - Health",
+      "Ad Break Timer - Configure",
+      "Ad Break Timer - Enable",
+      "Ad Break Timer - Disable",
+      "Ad Break Timer - Preview",
+      "Ad Break Timer - Clear Preview",
+      "Ad Break Timer - Ad Run"
+    ],
+    "importFile": "streamerbot/ad-break-timer.sb"
+  },
+  "dependencies": {
+    "modules": {
+      "named-timers": "^1.1.0"
+    },
+    "optionalModules": {
+      "universal-dock": "^1.1.1"
+    },
+    "capabilities": {},
+    "companion": ">=1.10.0"
+  },
+  "web": {
+    "root": "web"
+  },
+  "ui": {
+    "id": "adBreakTimer",
+    "name": "Ad Break Timer",
+    "category": "Activities",
+    "order": 35,
+    "dockPage": "/ad-break-timer/index.html",
+    "ownership": "streamerbot",
+    "actions": [
+      "Ad Break Timer - Engine",
+      "Ad Break Timer - Health",
+      "Ad Break Timer - Configure",
+      "Ad Break Timer - Enable",
+      "Ad Break Timer - Disable",
+      "Ad Break Timer - Preview",
+      "Ad Break Timer - Clear Preview"
+    ],
+    "dependencies": [
+      "streamerbot-websocket",
+      "named-timers"
+    ],
+    "optionalDependencies": [
+      "universal-dock"
+    ],
+    "settings": [
+      "enabled",
+      "title"
+    ],
+    "tests": [],
+    "transport": {
+      "feature": "adBreakTimer",
+      "stateKey": "portable.adBreakTimer.state",
+      "actionPrefix": "Ad Break Timer"
+    },
+    "phoneDeck": {
+      "schemaVersion": 1,
+      "owner": {
+        "transport": "streamerbot"
+      },
+      "state": {
+        "global": "portable.adBreakTimer.state",
+        "fields": {
+          "enabled": "payload.enabled",
+          "timerAvailable": "payload.timerAvailable",
+          "endAtMs": "payload.endAtMs",
+          "preview": "payload.preview",
+          "lastStatus": "payload.lastStatus"
+        },
+        "ack": {
+          "path": "payload.phoneDeckResults",
+          "requestId": "$key",
+          "status": "status"
+        }
+      },
+      "actions": {
+        "enable": {
+          "id": "d5a81c1f-a4f8-4d33-bfbf-c856ba816f27",
+          "args": {}
+        },
+        "disable": {
+          "id": "df71a00c-ae5e-455e-b33e-9bd19f3fcc87",
+          "args": {}
+        },
+        "preview": {
+          "id": "f37fd0be-3440-4fbe-bbab-b97c12e53142",
+          "args": {}
+        }
+      },
+      "controls": [
+        {
+          "id": "enable",
+          "name": "Show ad countdowns",
+          "kind": "button",
+          "action": "enable",
+          "fields": []
+        },
+        {
+          "id": "disable",
+          "name": "Hide ad countdowns",
+          "kind": "button",
+          "action": "disable",
+          "fields": []
+        },
+        {
+          "id": "preview",
+          "name": "Test ad countdown (30 seconds)",
+          "kind": "button",
+          "action": "preview",
+          "fields": [],
+          "prerequisites": [
+            {
+              "field": "timerAvailable",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "name": "Ad countdown status",
+          "kind": "widget",
+          "display": [
+            "enabled",
+            "timerAvailable",
+            "preview",
+            "lastStatus"
+          ],
+          "fields": [],
+          "displayLabels": {
+            "enabled": "Automatic display",
+            "timerAvailable": "Named Timers available",
+            "preview": "Display test at last update",
+            "lastStatus": "Last update"
+          }
+        }
+      ]
+    }
+  },
+  "features": [
+    {
+      "id": "initialize",
+      "name": "Ad Timer: Initialize",
+      "streamerbot": true,
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Ad Timer: Health",
+      "streamerbot": true,
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Health"
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Ad Timer: Configure",
+      "streamerbot": true,
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Configure"
+        ]
+      }
+    },
+    {
+      "id": "enable",
+      "name": "Ad Timer: Enable",
+      "streamerbot": true,
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Enable"
+        ]
+      }
+    },
+    {
+      "id": "disable",
+      "name": "Ad Timer: Disable",
+      "streamerbot": true,
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Disable"
+        ]
+      }
+    },
+    {
+      "id": "clear-recovery",
+      "name": "Ad Timer: Clear Preview",
+      "streamerbot": true,
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Clear Preview"
+        ]
+      }
+    },
+    {
+      "id": "event",
+      "name": "Ad Timer: Ad Run",
+      "streamerbot": true,
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Ad Run"
+        ]
+      }
+    },
+    {
+      "id": "preview",
+      "name": "Preview audience timer",
+      "streamerbot": true,
+      "modules": {
+        "named-timers": "^1.1.0"
+      },
+      "actions": {
+        "ad-break-timer": [
+          "Ad Break Timer - Engine",
+          "Ad Break Timer - Preview"
+        ],
+        "named-timers": [
+          "Named Timers - Engine",
+          "Named Timers - Set Owned Timer"
+        ]
+      }
+    }
+  ]
+}

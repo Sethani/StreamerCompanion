@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 2,
+  "id": "daily-checkin",
+  "name": "Stream Check-in",
+  "version": "1.6.0",
+  "description": "Count participation once per stream through chat or a selected channel-point reward.",
+  "author": "Sethani",
+  "license": "MIT",
+  "documentation": "README.md",
+  "developerDocumentation": "DEVELOPMENT.md",
+  "configurationRequired": false,
+  "streamerbot": {
+    "requiredActions": [
+      "Daily Check-in - Engine",
+      "Daily Check-in - Initialize",
+      "Daily Check-in - Health",
+      "Daily Check-in - Configure",
+      "Daily Check-in - Enable",
+      "Daily Check-in - Disable",
+      "Daily Check-in - Command",
+      "Daily Check-in - Chat",
+      "Daily Check-in - Stream Online",
+      "Daily Check-in - Redeem",
+      "Daily Check-in - New Stream",
+      "Daily Check-in - Send Chat",
+      "Daily Check-in - Basic Chat"
+    ],
+    "importFile": "streamerbot/daily-checkin.sb",
+    "chatDelivery": {
+      "senderAction": "Daily Check-in - Send Chat",
+      "senderId": "f0dc904a-d85d-4fe9-aaed-31cf5cd3a581",
+      "basicAction": "Daily Check-in - Basic Chat",
+      "basicId": "e64d4e31-9877-4782-afc0-0520d2b42d68",
+      "routingAction": "Chat - Twitch",
+      "group": "Daily Check-in",
+      "feature": "dailyCheckinChatDelivery",
+      "policyKey": "portable.chatDelivery.daily-checkin.policy",
+      "stateKey": "portable.chatDelivery.daily-checkin.state",
+      "routingRequirements": [
+        "Chat - All Platforms",
+        "Chat - Twitch",
+        "Chat - Engine",
+        "Chat - Twitch Send"
+      ]
+    }
+  },
+  "dependencies": {
+    "modules": {},
+    "optionalModules": {
+      "universal-dock": "^1.1.1",
+      "chat-routing": "^1.0.1"
+    },
+    "capabilities": {},
+    "companion": ">=1.10.0"
+  },
+  "web": {
+    "root": "web"
+  },
+  "ui": {
+    "id": "dailyCheckin",
+    "name": "Stream Check-in",
+    "category": "People",
+    "order": 45,
+    "dockPage": "/daily-checkin/index.html",
+    "ownership": "streamerbot",
+    "actions": [
+      "Daily Check-in - Engine",
+      "Daily Check-in - Health",
+      "Daily Check-in - Configure",
+      "Daily Check-in - Enable",
+      "Daily Check-in - Disable",
+      "Daily Check-in - New Stream",
+      "Daily Check-in - Send Chat"
+    ],
+    "dependencies": [
+      "streamerbot-websocket"
+    ],
+    "optionalDependencies": [
+      "universal-dock",
+      "chat-routing"
+    ],
+    "settings": [
+      "enabled",
+      "commandEnabled",
+      "firstChatEnabled",
+      "rewardId",
+      "announce",
+      "template",
+      "ignoredUsers"
+    ],
+    "tests": [],
+    "transport": {
+      "feature": "dailyCheckin",
+      "stateKey": "portable.dailyCheckin.state",
+      "actionPrefix": "Daily Check-in"
+    },
+    "phoneDeck": {
+      "schemaVersion": 1,
+      "owner": {
+        "transport": "streamerbot"
+      },
+      "state": {
+        "global": "portable.dailyCheckin.state",
+        "fields": {
+          "enabled": "payload.enabled",
+          "day": "payload.round",
+          "people": "payload.people",
+          "today": "payload.thisStream",
+          "total": "payload.total",
+          "streamProtocol": "payload.streamProtocol"
+        },
+        "ack": {
+          "path": "payload.phoneDeckResults",
+          "requestId": "$key",
+          "status": "status"
+        }
+      },
+      "actions": {
+        "enable": {
+          "id": "6bceff6b-ed99-40f6-a65b-6fbac9d623d0",
+          "args": {}
+        },
+        "disable": {
+          "id": "684c957b-8ce0-46d2-b421-7440d4ccd1f2",
+          "args": {}
+        },
+        "new-stream": {
+          "id": "a35d58c6-b0a6-4870-9eba-099f0518c07f",
+          "args": {
+            "confirmed": true
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "enable",
+          "name": "Enable stream check-in",
+          "kind": "button",
+          "action": "enable",
+          "fields": []
+        },
+        {
+          "id": "disable",
+          "name": "Pause stream check-in",
+          "kind": "button",
+          "action": "disable",
+          "fields": []
+        },
+        {
+          "id": "status",
+          "name": "Stream check-in totals",
+          "kind": "widget",
+          "display": [
+            "enabled",
+            "day",
+            "people",
+            "today",
+            "total"
+          ],
+          "displayLabels": {
+            "enabled": "Enabled",
+            "day": "Current stream round",
+            "people": "People checked in",
+            "today": "Checked in this stream",
+            "total": "Total check-ins"
+          },
+          "fields": []
+        },
+        {
+          "id": "new-stream",
+          "name": "Start new check-in stream round",
+          "kind": "button",
+          "action": "new-stream",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "streamProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": []
+        }
+      ]
+    },
+    "transports": [
+      {
+        "feature": "dailyCheckinChatDelivery",
+        "stateKey": "portable.chatDelivery.daily-checkin.state",
+        "actionPrefix": "Daily Check-in"
+      }
+    ],
+    "chatDelivery": {
+      "feature": "dailyCheckinChatDelivery"
+    }
+  },
+  "features": [
+    {
+      "id": "settings",
+      "name": "Check-in settings",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Configure"
+        ]
+      }
+    },
+    {
+      "id": "command",
+      "name": "Command input",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Command"
+        ]
+      }
+    },
+    {
+      "id": "first-chat",
+      "name": "First-chat input",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Chat"
+        ]
+      }
+    },
+    {
+      "id": "redeem",
+      "name": "Optional reward input",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Redeem"
+        ]
+      }
+    },
+    {
+      "id": "stream",
+      "name": "Automatic stream rounds",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Stream Online"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Check-in status",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Health"
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "name": "Basic Twitch replies",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Send Chat",
+          "Daily Check-in - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "routing",
+      "name": "Optional routed replies",
+      "streamerbot": true,
+      "modules": {
+        "chat-routing": "^1.0.1"
+      },
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Send Chat"
+        ],
+        "chat-routing": [
+          "Chat - All Platforms",
+          "Chat - Twitch",
+          "Chat - Engine",
+          "Chat - Twitch Send"
+        ]
+      }
+    },
+    {
+      "id": "chat-settings",
+      "name": "Chat delivery settings",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "enable",
+      "name": "Enable check-in",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Enable"
+        ]
+      }
+    },
+    {
+      "id": "pause",
+      "name": "Pause check-in",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - Disable"
+        ]
+      }
+    },
+    {
+      "id": "new-stream",
+      "name": "Confirmed new stream round",
+      "streamerbot": true,
+      "actions": {
+        "daily-checkin": [
+          "Daily Check-in - Engine",
+          "Daily Check-in - New Stream"
+        ]
+      }
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 # Chat Archive
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.3.1 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Keep optional, private chat history that you can search and export on this computer. Chat Archive receives messages from [Live Chatbox](../chat-core/README.md); it has no audience overlay and sends no chat messages.
 
 ## Enable capture
 
-1. Install Live Chatbox and make sure its service is receiving the platforms you want. Chat Archive 1.2.1 requires Live Chatbox 1.4.1 or later and uses its local feed on port **3136**.
+1. Install Live Chatbox and make sure its service is receiving the platforms you want. Live Chatbox 1.4.1 or later is optional for browsing stored history and required only to capture new messages through its local feed on port **3136**.
 2. Install Chat Archive from **Catalogue**. Expand its **Installed** row, **Start** the service and choose **Open controls** or **Settings**. It is also available in [Universal Dock](../universal-dock/README.md).
 3. Expand **Archive settings** and check **Archive incoming chat**. Capture starts disabled on a fresh installation.
 4. Choose **Retention (days)**, whether to **Include announcements**, and whether to **Retain text after moderator deletion**. Press **Save settings**.
@@ -50,3 +52,5 @@ The first start of 1.2.0 transactionally migrates the earlier per-message profil
 Older member entries lack stable member IDs. They remain separate legacy profiles within their original account instead of being guessed into a current member. New member messages use stable system/member IDs, so two members with the same name remain distinct. Unchanged original/displayed message text is stored once. Fixed table/index overhead means the size benefit depends on archive size; retained safety backups temporarily use additional space.
 
 Migration backups contain private history and are outside normal message-retention cleanup. Keep them until you have verified the upgrade; remove unneeded backups deliberately afterward. Rolling back to an older module also requires restoring its compatible database backup while the service is stopped. Do not point an older module at the upgraded schema.
+
+Companion 1.7.0 shows separate availability for stored history and new-message capture. Missing or disconnected Live Chatbox does not block Archive startup, search or export.

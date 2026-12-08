@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "reactive",
   "name": "Reactive Guests",
-  "version": "2.1.2",
+  "version": "2.4.0",
   "description": "Arrange saved reactive guests, manage lineup visibility and adjust their presentation.",
   "author": "Sethani",
   "license": "MIT",
@@ -23,16 +23,15 @@
     "importFile": "streamerbot/reactive.sb"
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.1.1"
-    },
+    "modules": {},
     "optionalModules": {
       "cameras": "^2.0.0",
       "source-modules": "^1.0.0",
-      "universal-overlay": "^1.0.0"
+      "universal-overlay": "^1.0.0",
+      "universal-dock": "^1.1.1"
     },
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.9.0"
   },
   "web": {
     "root": "web",
@@ -64,7 +63,8 @@
     ],
     "optionalDependencies": [
       "cameras",
-      "reactive-image-provider"
+      "reactive-image-provider",
+      "universal-dock"
     ],
     "settings": [
       "guests",
@@ -219,5 +219,104 @@
       ]
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "settings",
+      "name": "Guest settings",
+      "streamerbot": true,
+      "actions": {
+        "reactive": [
+          "Reactive Guests - Engine",
+          "Reactive Guests - Save",
+          "Reactive Guests - Toggle",
+          "Reactive Guests - Delete",
+          "Reactive Guests - Move",
+          "Reactive Guests - Configure"
+        ]
+      }
+    },
+    {
+      "id": "direct",
+      "name": "Direct guest display",
+      "streamerbot": true,
+      "actions": {
+        "reactive": [
+          "Reactive Guests - Engine"
+        ]
+      }
+    },
+    {
+      "id": "aggregate",
+      "name": "Optional aggregate display",
+      "streamerbot": true,
+      "modules": {
+        "universal-overlay": "^1.3.0",
+        "source-modules": "^1.0.0"
+      },
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine",
+          "Module Routing - Scene Changed"
+        ]
+      }
+    },
+    {
+      "id": "camera-assignment",
+      "name": "Optional Camera 2 assignment",
+      "streamerbot": true,
+      "modules": {
+        "cameras": "^2.1.0"
+      },
+      "actions": {
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Assign Reactive"
+        ],
+        "reactive": [
+          "Reactive Guests - Engine"
+        ]
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize",
+      "streamerbot": true,
+      "actions": {
+        "reactive": [
+          "Reactive Guests - Engine",
+          "Reactive Guests - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "operation-assign-camera2",
+      "name": "Assign Camera2",
+      "streamerbot": true,
+      "actions": {
+        "reactive": [
+          "Reactive Guests - Engine",
+          "Reactive Guests - Assign Camera2"
+        ],
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Assign Reactive"
+        ]
+      },
+      "modules": {
+        "cameras": "^2.0.0"
+      }
+    },
+    {
+      "id": "operation-health",
+      "name": "Health",
+      "streamerbot": true,
+      "actions": {
+        "reactive": [
+          "Reactive Guests - Engine",
+          "Reactive Guests - Health"
+        ]
+      }
+    }
+  ]
 }

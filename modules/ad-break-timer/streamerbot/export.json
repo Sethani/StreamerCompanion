@@ -1,0 +1,369 @@
+{
+  "meta": {
+    "name": "Ad Break Timer",
+    "author": "Sethani",
+    "version": "1.0.0",
+    "description": "Optional on-screen remaining ad time",
+    "autoRunAction": null,
+    "minimumVersion": null
+  },
+  "data": {
+    "actions": [
+      {
+        "id": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Engine",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "id": "9666824e-edf8-4251-b134-d8ebce5e65da",
+            "weight": 0,
+            "type": 99999,
+            "parentId": null,
+            "enabled": true,
+            "index": 0,
+            "name": "Ad duration display owner",
+            "description": "Confirmed Ad Run events only; no commercial API.",
+            "references": [
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Core.dll",
+              ".\\Newtonsoft.Json.dll"
+            ],
+            "sourceFile": "ad-break-timer-engine.cs",
+            "precompile": false,
+            "delayStart": false,
+            "saveResultToVariable": false,
+            "saveToVariable": ""
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "1452a229-92f4-4d25-8e2c-62ee96ae99d9",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Initialize",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "5f3d3089-37da-45d8-8ea1-97ada962ac17",
+            "type": 706,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "initialize",
+            "autoType": false,
+            "id": "74c4db76-5cc7-4621-8698-322443f0ac98",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "2fe68774-bd18-4c3c-b29c-df814c0610b9",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "d40cc4b6-8946-49eb-a864-f75244915517",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Health",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "health",
+            "autoType": false,
+            "id": "36d55cef-8197-4c8a-b157-bd8dd71adc06",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "68a6b976-d451-4af7-addd-f405de711599",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "4aa05cee-deb6-43cb-9cde-4a4f170b73ed",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Configure",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "configure",
+            "autoType": false,
+            "id": "a6f06a20-87f0-4b98-9566-23812c9375c2",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "ec2c01e1-b02d-4624-a06a-d1e4cae268e6",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "d5a81c1f-a4f8-4d33-bfbf-c856ba816f27",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Enable",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "enable",
+            "autoType": false,
+            "id": "11894424-1c8e-442a-a192-476d15a7439c",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "866f8459-826f-46e4-a74b-95f770b758cf",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "df71a00c-ae5e-455e-b33e-9bd19f3fcc87",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Disable",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "disable",
+            "autoType": false,
+            "id": "78d92539-f524-45e9-a0c3-bf98350d5c09",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "bb1e1c96-833d-4a42-82f3-6c91aa646c56",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "f37fd0be-3440-4fbe-bbab-b97c12e53142",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Preview",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "preview",
+            "autoType": false,
+            "id": "b7d8c2e4-7c0a-41fc-8c7c-d3bc475b2c74",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "be28ac78-2d87-4c7b-b10b-2a817f9ad660",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "4bff03b8-4f64-47fc-bb90-776fab1c023e",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Clear Preview",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "clear-preview",
+            "autoType": false,
+            "id": "d5e4e3b5-e509-4dd2-ad0b-61ec12d84f7d",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "a65d2768-d673-460c-9fbc-85a9db5a9ed4",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "07c016c5-5f08-4b85-b844-49f6fd7be017",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Ad Break Timer - Ad Run",
+        "group": "Ad Break Timer",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "152a534b-0e93-474c-bd54-6df69bc9ac7c",
+            "type": 139,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "adTimerMode",
+            "value": "event",
+            "autoType": false,
+            "id": "20ab6ee2-89cf-495f-852e-335769534e00",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "a113ed32-2e87-4c43-ad14-a9da56f3f427",
+            "runImmedately": true,
+            "id": "a3a2122b-2ff8-42bc-b884-767c67829190",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      }
+    ],
+    "queues": [],
+    "commands": [],
+    "websocketServers": [],
+    "websocketClients": [],
+    "timers": []
+  },
+  "version": 24,
+  "exportedFrom": "1.0.7",
+  "minimumVersion": "1.0.0-alpha.1"
+}

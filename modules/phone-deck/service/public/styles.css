@@ -146,3 +146,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
  .editor-open .editor { border-left:1px solid var(--line); }
  .editor-open .deck-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+
+#phone-network-panel { min-width:0; }
+#phone-network-panel p,#phone-authority-fingerprint,#phone-transfer-fingerprint,#phone-trust-link { overflow-wrap:anywhere; }
+#phone-authority-fingerprint { display:block;word-break:break-all; }
+#phone-network-panel label { display:block;margin:10px 0; }
+#phone-network-panel input:not([type=checkbox]),#phone-network-panel select { width:100%;max-width:100%; }
+#phone-network-panel button { margin:6px 4px 6px 0; }
+#phone-trust-qr { display:block;max-width:100%; }
+#phone-trust-qr.hidden { display:none; }

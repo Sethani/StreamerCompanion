@@ -237,6 +237,43 @@
           }
         ],
         "collapsedGroups": []
+      },
+      {
+        "id": "51d369ad-b5f4-54d3-bd5e-0876afc724dd",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Shoutout Clips - Renderer",
+        "group": "Shoutouts",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "shoutoutClipMode",
+            "value": "renderer",
+            "autoType": false,
+            "id": "0a342e80-7619-508b-b554-37ea982e2c67",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "6598455d-ea31-4d66-bdaa-45cf7c6d9a63",
+            "runImmedately": true,
+            "id": "2d062ee4-ca0c-5d53-8179-e45ba2fabfa1",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
       }
     ],
     "queues": [],

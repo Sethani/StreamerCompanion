@@ -19,10 +19,10 @@
     if (!state) { hide(); return; }
     const config = state.config || {}, clip = state.clip || {}, box = config.clip || {}, title = config.label || {};
     const expired = Boolean(clip.hideAtMs) && Date.now() >= Number(clip.hideAtMs);
-    if (!clip.visible || !clip.clipId || expired) {
-      if (expired && stopSent !== clip.startedAtMs) {
+    if (!owner.isOwner(clip) || !clip.visible || !clip.clipId || expired) {
+      if (expired && owner.isOwner(clip) && stopSent !== clip.startedAtMs) {
         stopSent = clip.startedAtMs;
-        transport.execute("shoutoutClip", "Stop", { startedAtMs: clip.startedAtMs }).catch(() => {});
+        owner.complete();
       }
       hide(); return;
     }
@@ -35,11 +35,12 @@
     const opacity = Math.max(0, Math.min(100, Number(title.backgroundOpacityPercent) || 0));
     label.style.background = `${background}${Math.round(opacity * 2.55).toString(16).padStart(2, "0")}`;
     layer.className = "microlayer-clip"; label.textContent = [clip.channel, clip.title].filter(Boolean).join(" - ") || "Loading shoutout clip...";
-    const identity = `${clip.startedAtMs}:${clip.clipId}:${config.clip?.playerMode || "twitch"}:${Boolean(config.clip?.muted)}`;
+    const identity = `${clip.requestId}:${clip.startedAtMs}`;
     if (active !== identity) { active = identity; frame.src = embed(clip.clipId, config); }
   }
-  transport.subscribe("shoutoutClip", event => { state = event.payload; render(); });
+  const owner=MediaRendererOwner.create({transport,feature:"shoutoutClip",field:"clip",silence:hide,play:payload=>{state=payload;render();},update:payload=>{state=payload;render();}});
+  transport.subscribe("shoutoutClip", event => { state = event.payload;owner.accept(state);render(); });
   transport.subscribe("connection", health => { if (!health.connected) { state = null; hide(); } });
   transport.connect(); const timer = setInterval(render, 100);
-  window.addEventListener("beforeunload", () => { clearInterval(timer); transport.close(); });
+  window.addEventListener("beforeunload", () => { clearInterval(timer);owner.close();hide(); transport.close(); });
 })();

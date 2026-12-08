@@ -17,12 +17,12 @@ async function main() {
     assert.equal(core.pokemonDisplayName('Shinx (F)'),'Shinx');assert.equal(core.pokemonDisplayName('Shiny Sawsbuck (Summer) (M)'),'Shiny Sawsbuck (Summer)');assert.equal(core.pokemonDisplayName('Nidoran (F)'),'Nidoran');assert.equal(core.slugFor('Nidoran (F)'),'nidoran-f');
     assert.equal(core.parseCatchCommand("!POKECATCH great ball").ball, "great-ball"); assert.equal(core.parseCatchCommand("!pokecatch unknown").fallback, true);
     const catalog = buildModules(["pokemon-encounters"], { output: path.join(root, "packages") });
-    const archive = path.join(root, "packages/pokemon-encounters-1.7.6.streammodule"), zip = new AdmZip(archive);
+    const archive = path.join(root, "packages/pokemon-encounters-1.9.1.streammodule"), zip = new AdmZip(archive);
     const review = JSON.parse(zip.readAsText("ASSET-PROVENANCE.json")); assert.equal(review.files.length, 45);
     assert.ok(zip.readAsText(review.notice).includes("Copyright The Pokémon Company"));
     for (const asset of review.files) assert.equal(crypto.createHash("sha256").update(zip.readFile(asset.path)).digest("hex"), asset.sha256);
     const bytes = Buffer.from(zip.readAsText("streamerbot/pokemon-encounters.sb"), "base64"), exported = JSON.parse(zlib.gunzipSync(bytes.subarray(4)));
-    assert.deepEqual(exported.data.actions.map(action => action.name).sort(), [...catalog.modules[0].streamerbot.requiredActions].sort());
+    assert.deepEqual(exported.data.actions.map(action => action.name).sort(), [...JSON.parse(zip.readAsText('module.json')).streamerbot.requiredActions,...JSON.parse(zip.readAsText('module.json')).streamerbot.optionalActions].sort());
     assert.equal(exported.meta.author, "Sethani"); assert.deepEqual(exported.data.actions.map(action => action.triggers[0].type), [133, 706]);
     assert.ok(exported.data.actions.flatMap(action => action.subActions).filter(action => action.type === 99999).every(action => Buffer.from(action.byteCode, "base64").toString().includes("EscapeDataString(sender)")));
     const registry = new CompanionRegistry({ dataDirectory: path.join(root, "modules") });
@@ -58,9 +58,11 @@ async function main() {
     const missing = await fetch(test.base + "/api/pokemon/test?name=Missing%20Form"); assert.equal(missing.status, 502);
     assert.equal(test.service.publicState().encounter.shiny, true, "Failed lookup preserves active encounter");
     const female=await test.service.resolvePokemon('Shinx (F)');assert.equal(female.displayName,'Shinx');assert.equal(female.gender,'female');assert.ok(female.artworkUrl.endsWith('/female.png'));const cachedFile=path.join(root,'data/cache/shinx-female.json'),oldCache=JSON.parse(fs.readFileSync(cachedFile));oldCache.displayName='Shinx (F)';fs.writeFileSync(cachedFile,JSON.stringify(oldCache));const oldCacheBytes=fs.readFileSync(cachedFile),cachedCount=test.requests.length;assert.equal((await test.service.resolvePokemon('Shinx (F)')).displayName,'Shinx');assert.equal(test.requests.length,cachedCount,'Old cached gender labels need no image or metadata download');assert.ok(fs.readFileSync(cachedFile).equals(oldCacheBytes),'Cached artwork metadata is preserved');assert.ok((await test.service.resolvePokemon('Shiny Shinx (F)')).artworkUrl.endsWith('/female-shiny.png'));
+    assert.equal(core.slugFor('Minior (Meteor)'),'minior-red-meteor');assert.equal(core.slugFor('Shiny Minior (Meteor)'),'minior-red-meteor');
+    const meteor=await test.service.resolvePokemon('Minior (Meteor)');assert.ok(test.requests.includes('https://pokeapi.co/api/v2/pokemon/minior-red-meteor'));assert.equal(test.requests.includes('https://pokeapi.co/api/v2/pokemon/minior-meteor'),false);const meteorCount=test.requests.length;await test.service.resolvePokemon('Minior (Meteor)');assert.equal(test.requests.length,meteorCount,'Meteor cached variant must not refetch');assert.ok(meteor.artworkUrl);
     await test.close(); test = null;
     const marker = path.join(root, "data/private-marker.txt"); fs.writeFileSync(marker, "synthetic");
-    const manifest = registry.readManifest("pokemon-encounters"); manifest.version = "1.7.7"; zip.updateFile("module.json", Buffer.from(JSON.stringify(manifest))); const upgrade = path.join(root, "upgrade.streammodule"); zip.writeZip(upgrade);
+    const manifest = registry.readManifest("pokemon-encounters"); manifest.version = "1.9.2"; zip.updateFile("module.json", Buffer.from(JSON.stringify(manifest))); const upgrade = path.join(root, "upgrade.streammodule"); zip.writeZip(upgrade);
     const replacement = registry.stage(upgrade); registry.commit(replacement); registry.finalize(replacement);
     child = new InstalledService({ app: {}, moduleDirectory, dataDirectory: path.join(root, "data"), manifest: { ...manifest, service: { ...manifest.service, port: await freePort() } } });
     assert.equal((await child.start()).status, "running");

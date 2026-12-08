@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 2,
+  "id": "named-raffles",
+  "name": "Named Raffles",
+  "version": "1.5.0",
+  "description": "Save named raffles, collect chat entries and draw manually or after a timed entry window.",
+  "author": "Sethani",
+  "license": "MIT",
+  "documentation": "README.md",
+  "developerDocumentation": "DEVELOPMENT.md",
+  "configurationRequired": false,
+  "streamerbot": {
+    "requiredActions": [
+      "Raffles - Engine",
+      "Raffles - Initialize",
+      "Raffles - Health",
+      "Raffles - Upsert",
+      "Raffles - Open",
+      "Raffles - Close",
+      "Raffles - Draw",
+      "Raffles - Cancel",
+      "Raffles - Delete",
+      "Raffles - Review",
+      "Raffles - Entry",
+      "Raffles - Tick",
+      "Raffles - Enable Checker",
+      "Raffles - Send Chat",
+      "Raffles - Basic Chat"
+    ],
+    "importFile": "streamerbot/named-raffles.sb",
+    "chatDelivery": {
+      "senderAction": "Raffles - Send Chat",
+      "senderId": "3a080939-2142-4a2a-af10-ab656cc61941",
+      "basicAction": "Raffles - Basic Chat",
+      "basicId": "17d8a97e-cf15-4a4d-ab42-bff6bbde4961",
+      "routingAction": "Chat - Twitch",
+      "group": "Raffles",
+      "feature": "namedRafflesChatDelivery",
+      "policyKey": "portable.chatDelivery.named-raffles.policy",
+      "stateKey": "portable.chatDelivery.named-raffles.state",
+      "routingRequirements": [
+        "Chat - All Platforms",
+        "Chat - Twitch",
+        "Chat - Engine",
+        "Chat - Twitch Send"
+      ]
+    }
+  },
+  "dependencies": {
+    "modules": {},
+    "optionalModules": {
+      "named-timers": "^1.1.0",
+      "universal-dock": "^1.1.1",
+      "chat-routing": "^1.0.1"
+    },
+    "capabilities": {},
+    "companion": ">=1.9.0"
+  },
+  "web": {
+    "root": "web"
+  },
+  "ui": {
+    "id": "raffles",
+    "name": "Named Raffles",
+    "category": "Activities",
+    "order": 36,
+    "dockPage": "/raffles/index.html",
+    "ownership": "streamerbot",
+    "actions": [
+      "Raffles - Engine",
+      "Raffles - Health",
+      "Raffles - Upsert",
+      "Raffles - Open",
+      "Raffles - Close",
+      "Raffles - Draw",
+      "Raffles - Cancel",
+      "Raffles - Delete",
+      "Raffles - Review",
+      "Raffles - Enable Checker",
+      "Raffles - Send Chat"
+    ],
+    "dependencies": [
+      "streamerbot-websocket"
+    ],
+    "optionalDependencies": [
+      "named-timers",
+      "universal-dock",
+      "chat-routing"
+    ],
+    "settings": [
+      "savedRaffles",
+      "duration",
+      "autoDraw",
+      "timerDisplay",
+      "announcements",
+      "entryReplies",
+      "roleEntryWeights"
+    ],
+    "tests": [],
+    "transport": {
+      "feature": "raffles",
+      "stateKey": "portable.namedRaffles.state",
+      "actionPrefix": "Raffles"
+    },
+    "phoneDeck": {
+      "schemaVersion": 1,
+      "owner": {
+        "transport": "streamerbot"
+      },
+      "state": {
+        "global": "portable.namedRaffles.state",
+        "fields": {
+          "openCount": "payload.openCount",
+          "summary": "payload.summary",
+          "error": "payload.error"
+        },
+        "ack": {
+          "path": "payload.phoneDeckResults",
+          "requestId": "$key",
+          "status": "status"
+        }
+      },
+      "resources": {
+        "rounds": {
+          "source": "state",
+          "path": "payload.raffles",
+          "id": "token",
+          "label": "label"
+        }
+      },
+      "actions": {
+        "open": {
+          "id": "d0f2873a-1b8a-43c6-849a-b08e4ce382cb",
+          "args": {
+            "roundToken": {
+              "field": "round"
+            }
+          }
+        },
+        "close": {
+          "id": "71d78c2a-938a-4627-a916-3ee7c9963a6c",
+          "args": {
+            "roundToken": {
+              "field": "round"
+            }
+          }
+        },
+        "draw": {
+          "id": "def6fd0c-f5f4-40df-99c6-45be5f15ed72",
+          "args": {
+            "roundToken": {
+              "field": "round"
+            },
+            "confirmed": true
+          }
+        },
+        "cancel": {
+          "id": "069ab3cb-4648-4a7a-a7a5-66e1d152292d",
+          "args": {
+            "roundToken": {
+              "field": "round"
+            },
+            "confirmed": true
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "open",
+          "name": "Open named raffle",
+          "kind": "form",
+          "action": "open",
+          "confirm": true,
+          "fields": [
+            {
+              "id": "round",
+              "label": "Current raffle round",
+              "type": "resource",
+              "resource": "rounds",
+              "required": true,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "name": "Close raffle entries",
+          "kind": "form",
+          "action": "close",
+          "fields": [
+            {
+              "id": "round",
+              "label": "Current raffle round",
+              "type": "resource",
+              "resource": "rounds",
+              "required": true,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "draw",
+          "name": "Draw raffle winner",
+          "kind": "form",
+          "action": "draw",
+          "confirm": true,
+          "fields": [
+            {
+              "id": "round",
+              "label": "Current raffle round",
+              "type": "resource",
+              "resource": "rounds",
+              "required": true,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "cancel",
+          "name": "Cancel raffle round",
+          "kind": "form",
+          "action": "cancel",
+          "confirm": true,
+          "fields": [
+            {
+              "id": "round",
+              "label": "Current raffle round",
+              "type": "resource",
+              "resource": "rounds",
+              "required": true,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "name": "Named raffle status",
+          "kind": "widget",
+          "display": [
+            "openCount",
+            "summary",
+            "error"
+          ],
+          "displayLabels": {
+            "openCount": "Open raffles",
+            "summary": "Current rounds",
+            "error": "Needs attention"
+          },
+          "fields": []
+        }
+      ]
+    },
+    "transports": [
+      {
+        "feature": "namedRafflesChatDelivery",
+        "stateKey": "portable.chatDelivery.named-raffles.state",
+        "actionPrefix": "Raffles"
+      }
+    ],
+    "chatDelivery": {
+      "feature": "namedRafflesChatDelivery"
+    }
+  },
+  "features": [
+    {
+      "id": "settings",
+      "name": "Raffle settings",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Upsert"
+        ]
+      }
+    },
+    {
+      "id": "entries",
+      "name": "Chat entry input",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Entry"
+        ]
+      }
+    },
+    {
+      "id": "rounds",
+      "name": "Manual rounds and draws",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Open",
+          "Raffles - Close",
+          "Raffles - Draw",
+          "Raffles - Cancel"
+        ]
+      }
+    },
+    {
+      "id": "deadlines",
+      "name": "Independent timed entry checker",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Tick",
+          "Raffles - Enable Checker"
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "name": "Basic Twitch replies",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Send Chat",
+          "Raffles - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "routing",
+      "name": "Optional routed replies",
+      "streamerbot": true,
+      "modules": {
+        "chat-routing": "^1.0.1"
+      },
+      "actions": {
+        "named-raffles": [
+          "Raffles - Send Chat"
+        ],
+        "chat-routing": [
+          "Chat - All Platforms",
+          "Chat - Twitch",
+          "Chat - Engine",
+          "Chat - Twitch Send"
+        ]
+      }
+    },
+    {
+      "id": "timer-display",
+      "name": "Optional audience timer display",
+      "streamerbot": true,
+      "modules": {
+        "named-timers": "^1.1.0"
+      },
+      "actions": {
+        "named-timers": [
+          "Named Timers - Engine",
+          "Named Timers - Set Owned Timer",
+          "Named Timers - Clear Owned Timer"
+        ]
+      }
+    },
+    {
+      "id": "close-recovery",
+      "name": "Close existing round",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Close"
+        ]
+      }
+    },
+    {
+      "id": "cancel-recovery",
+      "name": "Cancel existing round",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Cancel"
+        ]
+      }
+    },
+    {
+      "id": "draw-recovery",
+      "name": "Draw existing round",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Draw"
+        ]
+      }
+    },
+    {
+      "id": "chat-settings",
+      "name": "Chat delivery settings",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Raffle health",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Health"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "name": "Review saved entrants",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Review"
+        ]
+      }
+    },
+    {
+      "id": "delete",
+      "name": "Delete inactive raffle",
+      "streamerbot": true,
+      "actions": {
+        "named-raffles": [
+          "Raffles - Engine",
+          "Raffles - Delete"
+        ]
+      }
+    }
+  ]
+}

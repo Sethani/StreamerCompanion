@@ -171,7 +171,7 @@ function createService(options = {}) {
     if (actionBusy) throw new Error("Wait for the Controller action before changing settings.");
     const nextUrl = model.brokerUrl(input.brokerUrl || config.brokerUrl);
     const roomId = typeof input.roomId === "string" ? input.roomId : config.roomId;
-    if (roomId && !rooms.some((room) => room.id === roomId)) throw new Error("Choose an available room.");
+    if (roomId && roomId !== config.roomId && !rooms.some((room) => room.id === roomId)) throw new Error("Choose an available room.");
     if (input.profile && roomId !== config.roomId) throw new Error("Select the room before saving its slots.");
     if (input.token !== undefined && (typeof input.token !== "string" || /[\s\x00-\x1f]/.test(input.token) || input.token.length > 4096)) throw new Error("Enter only the API key, without a Bearer prefix.");
     revision++; await polling;
@@ -226,7 +226,7 @@ function createService(options = {}) {
         const origin = String(request.headers.origin || "");
         if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) { response.setHeader("Access-Control-Allow-Origin", origin); response.setHeader("Vary", "Origin"); }
       }
-      if (request.method === "GET" && url.pathname === "/health") return json(response, 200, { service: "archipelago", version: "1.0.10", ready: true, configured: !!config.roomId, brokerConnected: connected });
+      if (request.method === "GET" && url.pathname === "/health") return json(response, 200, { service: "archipelago", version: require("../module.json").version, ready: true, configured: !!config.roomId, brokerConnected: connected, hasSelectedSlots: model.profile(config.profiles[config.roomId]).slots.length > 0 });
       if (request.method === "GET" && url.pathname === "/api/public/state") return json(response, 200, publicState());
       const pages = { "/settings": "settings.html", "/overlay": "overlay.html", "/app.js": "app.js", "/styles.css": "styles.css", "/overlay.js": "overlay.js", "/overlay.css": "overlay.css" };
       if (request.method === "GET" && pages[url.pathname]) {

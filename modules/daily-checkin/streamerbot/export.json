@@ -1,0 +1,489 @@
+{
+  "meta": {
+    "name": "Stream Check-in",
+    "author": "Sethani",
+    "version": "1.1.0",
+    "description": "Cumulative calendar-day participation",
+    "autoRunAction": null,
+    "minimumVersion": null
+  },
+  "data": {
+    "actions": [
+      {
+        "id": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Engine",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "id": "90bd73ba-194c-4082-bb03-6f2693da1e91",
+            "weight": 0,
+            "type": 99999,
+            "parentId": null,
+            "enabled": true,
+            "index": 0,
+            "name": "Daily check-in owner",
+            "description": "Per-Twitch-account cumulative daily check-in owner",
+            "references": [
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll",
+              "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Core.dll",
+              ".\\Newtonsoft.Json.dll"
+            ],
+            "sourceFile": "daily-checkin-engine.cs",
+            "precompile": false,
+            "delayStart": false,
+            "saveResultToVariable": false,
+            "saveToVariable": ""
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "11a362de-e91f-4cf8-9231-08b5e3686cd2",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Initialize",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "3ade4cbf-2d66-4703-8c38-ec2cf36b7625",
+            "type": 706,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "initialize",
+            "autoType": false,
+            "id": "92320e6c-5aa9-425d-84b0-828bdd37d3c4",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "a5fb2820-cbb3-4a6a-8f24-6a375e6950c6",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "fa34a958-5413-43c3-8986-8d32ca24cc18",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Health",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "health",
+            "autoType": false,
+            "id": "2af3d924-3b15-4aaa-918e-290ada2b05b6",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "9602b042-7f41-48b2-99d4-b3f0fbce7c78",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "a0f47d8b-6e14-4cb8-b72e-1324abe9bd2b",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Configure",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "configure",
+            "autoType": false,
+            "id": "f6cfa536-c829-4131-9c30-7496fd344c8e",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "f83d6228-1ac6-47f2-9042-4f3a5a09f1fe",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "6bceff6b-ed99-40f6-a65b-6fbac9d623d0",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Enable",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "enable",
+            "autoType": false,
+            "id": "c6775005-ce1e-49aa-b835-5e3153f275f9",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "7d9e8372-a07d-458b-8d83-88ed3918dfd2",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "684c957b-8ce0-46d2-b421-7440d4ccd1f2",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Disable",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "disable",
+            "autoType": false,
+            "id": "b79c3f09-b279-4988-a2cb-b164b9d632d5",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "01db3ab8-0e0d-43ef-a423-4e171cb4ff9b",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "594a1b48-c434-4695-ab29-515c6946dca0",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Command",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "3433325c-d3dd-425e-8f6f-57137f4a2c7a",
+            "type": 401,
+            "commandId": "f2a11635-1198-4801-b319-e72f2a044499",
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "command",
+            "autoType": false,
+            "id": "7f8c897f-496f-4385-a34a-4d16e81d65c1",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "64fe044b-3508-48ad-8fe6-b15444cbc441",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "927d58d4-600c-48d0-bb7e-b8dbcbdbcf85",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Chat",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "9e2a8579-5187-4cbd-a49e-d19e8af4d0f9",
+            "type": 133,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "chat",
+            "autoType": false,
+            "id": "98bd542d-a217-463a-b6e3-7a0f4482ec30",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "352a2ce2-8d95-4360-b8b5-c978e3dfeae3",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "d0f17a92-e37e-4dd3-90ca-d62c3fa1c3a7",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Stream Online",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "adae6016-9e50-4e52-8c97-e2f7e74dc663",
+            "type": 154,
+            "enabled": true,
+            "exclusions": []
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "online",
+            "autoType": false,
+            "id": "537f6a47-dda4-48e7-bfe6-287436fb3848",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "0cec8b93-bbe1-446f-923e-67cce0b2cfc2",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "85fc8355-aaab-4b78-b25c-41835fd42e0c",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - Redeem",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [
+          {
+            "id": "efe2f072-0ee4-44bb-8f56-fbe8b94de08c",
+            "type": 112,
+            "enabled": true,
+            "exclusions": [],
+            "rewardId": null
+          }
+        ],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "redeem",
+            "autoType": false,
+            "id": "88d097f9-fafe-4dad-91ca-07e84267ab53",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "8ca750f4-582f-438e-9d0a-30dddc479bf5",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "a35d58c6-b0a6-4870-9eba-099f0518c07f",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Daily Check-in - New Stream",
+        "group": "Daily Check-in",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "checkinMode",
+            "value": "new stream",
+            "autoType": false,
+            "id": "5370b693-5780-4cc0-a134-1d11bfca57a0",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "0d51c1d5-eb39-492f-b872-c9b013776af8",
+            "runImmedately": true,
+            "id": "3919d747-6f83-40ba-824e-d080f7db7142",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      }
+    ],
+    "commands": [
+      {
+        "id": "f2a11635-1198-4801-b319-e72f2a044499",
+        "name": "Daily Check-in",
+        "enabled": true,
+        "include": true,
+        "mode": 0,
+        "command": "!checkin",
+        "regexExplicitCapture": false,
+        "location": 0,
+        "ignoreBotAccount": true,
+        "ignoreInternal": true,
+        "sources": 1,
+        "persistCounter": false,
+        "persistUserCounter": false,
+        "caseSensitive": false,
+        "globalCooldown": 2,
+        "userCooldown": 5,
+        "group": "Daily Check-in",
+        "grantType": 0,
+        "permittedUsers": [],
+        "permittedGroups": []
+      }
+    ],
+    "queues": [],
+    "timers": [],
+    "websocketServers": [],
+    "websocketClients": []
+  },
+  "version": 24,
+  "exportedFrom": "1.0.7",
+  "minimumVersion": "1.0.0-alpha.1"
+}

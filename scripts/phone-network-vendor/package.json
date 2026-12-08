@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@peculiar/asn1-schema": "3.1.0",
+    "@peculiar/x509": "3.1.0",
+    "esbuild": "0.25.12",
+    "qrcode": "1.5.4",
+    "reflect-metadata": "0.2.2"
+  }
+}

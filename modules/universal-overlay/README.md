@@ -1,10 +1,12 @@
 # Universal Overlay
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.9.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Combine supported module overlays in one OBS browser source. [Overlay Visibility](../source-modules/README.md) decides which are allowed in each scene; each module still owns its settings and effect controls.
 
 ## What you need
 
-Keep Companion and Streamer.bot running. Install Universal Overlay and its required Universal Dock dependency through the catalogue. For scene visibility, install Overlay Visibility and import its four Module Routing actions.
+Keep Companion and Streamer.bot running. Install Universal Overlay through the catalogue. Overlay Visibility (Source Modules) is a required dependency, installed with this aggregate. Import its four Module Routing actions for scene visibility. Direct module displays do not require this aggregate or its routing.
 
 Universal Overlay itself has no native actions or separate service to start. Module services, media and optional integrations are configured in their own guides.
 

@@ -16,7 +16,7 @@ async function wait(check, label) { const deadline = Date.now() + 15000; while (
 async function main() {
   await app.whenReady();
   test = await fixture(path.join(temporary, 'fixture'));
-  await test.host.installCatalogModule('video');
+  await test.host.installCatalogModule('universal-dock');await test.host.installCatalogModule('video');await test.host.installCatalogModule("source-modules");await test.host.installCatalogModule("universal-overlay");
   const probe = buildModules(['update-probe'], { output: test.output }).modules[0];
   const reservation = http.createServer(); reservation.listen(0, '127.0.0.1'); await once(reservation, 'listening');
   const probePort = reservation.address().port; await new Promise(resolve => reservation.close(resolve));

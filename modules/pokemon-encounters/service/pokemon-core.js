@@ -1,4 +1,5 @@
 const aliases = {
+  "minior (meteor)": "minior-red-meteor", "minior [meteor]": "minior-red-meteor", "minior meteor": "minior-red-meteor",
   "nidoran♀": "nidoran-f", "nidoran female": "nidoran-f", "nidoran f": "nidoran-f", "nidoran (f)": "nidoran-f",
   "nidoran♂": "nidoran-m", "nidoran male": "nidoran-m", "nidoran m": "nidoran-m", "nidoran (m)": "nidoran-m",
   "mr. mime": "mr-mime", "mime jr.": "mime-jr", "farfetch'd": "farfetchd", "sirfetch'd": "sirfetchd",

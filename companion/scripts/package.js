@@ -11,7 +11,7 @@ async function main() {
   const directory = fs.mkdtempSync(path.join(builds, "build-"));
   const stage = path.join(directory, "app");
   fs.mkdirSync(stage);
-  for (const file of ["main.js", "preload.js", "desktop.js", "companion-host.js", "catalog.js", "module-registry.js", "module-state.js", "web-assets.js", "service-registry.js", "installed-service.js", "control-api.js", "streamerbot-client.js", "renderer/index.html", "renderer/app.js", "renderer/styles.css"]) {
+  for (const file of ["main.js", "preload.js", "desktop.js", "companion-host.js", "catalog.js", "module-registry.js", "module-state.js", "feature-availability.js", "web-assets.js", "service-registry.js", "installed-service.js", "control-api.js", "streamerbot-client.js", "renderer/index.html", "renderer/app.js", "renderer/styles.css"]) {
     const destination = path.join(stage, "src", file);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(path.join(root, "src", file), destination);
@@ -21,6 +21,8 @@ async function main() {
     fs.mkdirSync(path.dirname(path.join(stage, 'src', file)), { recursive: true });
     fs.copyFileSync(path.join(root, 'src', file), path.join(stage, 'src', file));
   }
+  // Host-owned browser SDK: no installed feature module is needed to serve it.
+  fs.cpSync(path.join(root, "src/browser-runtime"), path.join(stage, "src/browser-runtime"), { recursive: true });
   fs.mkdirSync(path.join(stage, "assets"));
   for (const name of ["companion-icon.png", "companion-icon.ico"]) fs.copyFileSync(path.join(root, "assets", name), path.join(stage, "assets", name));
   const manifest = { name: original.name, productName: original.productName, version: original.version, author: original.author, license: original.license, description: original.description, main: original.main, dependencies: original.dependencies };

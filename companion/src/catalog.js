@@ -205,7 +205,12 @@ class ModuleCatalog {
         const file = path.join(temporary, item.id + ".streammodule");
         fs.writeFileSync(file, bytes);
         const { manifest } = this.registry.inspectPackage(file);
-        if (item.integrations !== undefined && JSON.stringify(summarize(manifest)) !== JSON.stringify(item.integrations)) throw new Error('Package integration summary differs from its catalogue entry: ' + item.id + '.');
+        if (item.integrations !== undefined) {
+          const expected = summarize(manifest);
+          // Older catalogue entries predate descriptive feature labels.
+          if (item.integrations.features === undefined) delete expected.features;
+          if (JSON.stringify(expected) !== JSON.stringify(item.integrations)) throw new Error('Package integration summary differs from its catalogue entry: ' + item.id + '.');
+        }
         if (manifest.id !== item.id || manifest.version !== item.version || manifest.author !== item.author || manifest.description !== item.description || JSON.stringify(manifest.dependencies) !== JSON.stringify(item.dependencies) || JSON.stringify(provides(manifest)) !== JSON.stringify(item.provides) || JSON.stringify(manifest.streamerbot.requiredActions) !== JSON.stringify(item.streamerbot.requiredActions)) throw new Error("Package metadata differs from its catalogue entry: " + item.id + ".");
         packages.push({ item, file });
       }

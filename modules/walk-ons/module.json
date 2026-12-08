@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "id": "walk-ons",
   "name": "Walk Ons",
-  "version": "3.0.2",
-  "description": "Give viewers a sound or video entrance on their first chat message each stream.",
+  "version": "3.4.0",
+  "description": "Named viewer entrances and general chat rules using saved sounds, pools and videos.",
   "author": "Sethani",
   "license": "MIT",
   "documentation": "README.md",
@@ -25,22 +25,26 @@
       "Walk-on Sound - Engine",
       "Walk-on Sound - Initialize",
       "Walk-on Sound - Play",
-      "Walk-on Sound - Stop"
+      "Walk-on Sound - Stop",
+      "Walk Ons - Upsert Rule",
+      "Walk Ons - Delete Rule",
+      "Walk Ons - Test Rule",
+      "Walk Ons - Reset Rules",
+      "Walk Ons - Check Rules"
     ],
     "importFile": "streamerbot/walk-ons.sb"
   },
   "dependencies": {
-    "modules": {
-      "universal-dock": "^1.1.1"
-    },
+    "modules": {},
     "optionalModules": {
       "source-modules": "^1.0.0",
       "universal-overlay": "^1.0.0",
-      "video": "^2.3.0",
-      "sound-player": "^1.0.0"
+      "video": "^2.7.0",
+      "sound-player": "^1.2.0",
+      "universal-dock": "^1.1.1"
     },
     "capabilities": {},
-    "companion": ">=1.4.0"
+    "companion": ">=1.9.0"
   },
   "web": {
     "root": "web"
@@ -66,17 +70,22 @@
       "Walk Ons - Reset Session",
       "Walk Ons - Test",
       "Walk-on Sound - Play",
-      "Walk-on Sound - Stop"
+      "Walk-on Sound - Stop",
+      "Walk Ons - Upsert Rule",
+      "Walk Ons - Delete Rule",
+      "Walk Ons - Test Rule",
+      "Walk Ons - Reset Rules",
+      "Walk Ons - Check Rules"
     ],
     "dependencies": [
-      "universal-dock",
       "streamerbot-websocket"
     ],
     "optionalDependencies": [
       "source-modules",
       "universal-overlay",
       "video",
-      "sound-player"
+      "sound-player",
+      "universal-dock"
     ],
     "settings": [
       "people",
@@ -151,7 +160,11 @@
         "global": "portable.walkOns.state",
         "fields": {
           "oncePerStream": "payload.config.settings.oncePerStream",
-          "usedCount": "payload.session.seen.length"
+          "usedCount": "payload.session.seen.length",
+          "chatRulesProtocol": "payload.chatRulesProtocol",
+          "rulesCount": "payload.rulesCount",
+          "rulesUsedCount": "payload.rulesUsedCount",
+          "rulesPendingCount": "payload.rulesPendingCount"
         }
       },
       "resources": {
@@ -163,6 +176,11 @@
             "path": "enabled",
             "equals": true
           }
+        },
+        "rules": {
+          "path": "payload.config.rules",
+          "id": "$key",
+          "label": "label"
         }
       },
       "actions": {
@@ -183,6 +201,28 @@
           "args": {
             "login": "all"
           }
+        },
+        "test-rule": {
+          "id": "25020e58-43f5-43f6-b383-7a2c0924fb27",
+          "args": {
+            "ruleId": {
+              "field": "ruleId"
+            },
+            "sampleLogin": {
+              "field": "sampleLogin"
+            }
+          }
+        },
+        "reset-rules": {
+          "id": "227b40d1-0179-4cf9-89b0-d8e3b253a84f",
+          "args": {
+            "ruleId": "all",
+            "confirmed": true
+          }
+        },
+        "check-rules": {
+          "id": "1f2e912b-ac3e-48e0-ba03-06953e79225b",
+          "args": {}
         }
       },
       "controls": [
@@ -245,9 +285,331 @@
             "usedCount": "Entrances used"
           },
           "fields": []
+        },
+        {
+          "id": "rule-test",
+          "name": "Test saved chat-media rule",
+          "kind": "button",
+          "action": "test-rule",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "chatRulesProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": [
+            {
+              "id": "ruleId",
+              "label": "Saved rule",
+              "type": "resource",
+              "resource": "rules",
+              "required": true
+            },
+            {
+              "id": "sampleLogin",
+              "label": "Sample login",
+              "type": "text",
+              "maxLength": 25
+            }
+          ]
+        },
+        {
+          "id": "rule-test-picker",
+          "name": "Choose chat-media rule to test",
+          "kind": "form",
+          "action": "test-rule",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "chatRulesProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": [
+            {
+              "id": "ruleId",
+              "label": "Saved rule",
+              "type": "resource",
+              "resource": "rules",
+              "required": true,
+              "input": true
+            },
+            {
+              "id": "sampleLogin",
+              "label": "Sample login",
+              "type": "text",
+              "maxLength": 25,
+              "input": true
+            }
+          ]
+        },
+        {
+          "id": "rules-reset",
+          "name": "Clear chat-media rule eligibility",
+          "kind": "button",
+          "action": "reset-rules",
+          "confirm": true,
+          "prerequisites": [
+            {
+              "field": "chatRulesProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": []
+        },
+        {
+          "id": "rules-check",
+          "name": "Check unconfirmed rule playback",
+          "kind": "button",
+          "action": "check-rules",
+          "prerequisites": [
+            {
+              "field": "chatRulesProtocol",
+              "equals": 1
+            }
+          ],
+          "fields": []
+        },
+        {
+          "id": "rules-status",
+          "name": "Chat-media rule status",
+          "kind": "widget",
+          "display": [
+            "rulesCount",
+            "rulesUsedCount",
+            "rulesPendingCount"
+          ],
+          "displayLabels": {
+            "rulesCount": "Saved rules",
+            "rulesUsedCount": "Used rule/person entries",
+            "rulesPendingCount": "Unconfirmed playback"
+          },
+          "fields": []
         }
       ]
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "configuration",
+      "name": "Settings and assignments"
+    },
+    {
+      "id": "automation",
+      "name": "Incoming chat rules and entrances",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Chat Watcher"
+        ]
+      }
+    },
+    {
+      "id": "entrance-sound",
+      "name": "Named sound entrances",
+      "streamerbot": true,
+      "modules": {
+        "sound-player": "^1.2.0"
+      },
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine"
+        ],
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Play Assigned",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "rule-sound",
+      "name": "General sound rules",
+      "streamerbot": true,
+      "modules": {
+        "sound-player": "^1.2.0"
+      },
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine"
+        ],
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Play",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "rule-pool",
+      "name": "General sound-pool rules",
+      "streamerbot": true,
+      "modules": {
+        "sound-player": "^1.2.0"
+      },
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine"
+        ],
+        "sound-player": [
+          "Sound Player - Engine",
+          "Sound Player - Play Pool",
+          "Sound Player - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "video",
+      "name": "Video entrances and rules",
+      "streamerbot": true,
+      "modules": {
+        "video": "^2.7.0"
+      },
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine"
+        ],
+        "video": [
+          "Video - Engine",
+          "Video - Play",
+          "Video - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "operation-health",
+      "name": "Health",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Health"
+        ]
+      }
+    },
+    {
+      "id": "operation-configure",
+      "name": "Configure",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Configure"
+        ]
+      }
+    },
+    {
+      "id": "operation-upsert",
+      "name": "Upsert",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Upsert"
+        ]
+      }
+    },
+    {
+      "id": "operation-delete",
+      "name": "Delete",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Delete"
+        ]
+      }
+    },
+    {
+      "id": "operation-reset-session",
+      "name": "Reset Session",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Reset Session"
+        ]
+      }
+    },
+    {
+      "id": "operation-test",
+      "name": "Test",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Test"
+        ]
+      }
+    },
+    {
+      "id": "operation-upsert-rule",
+      "name": "Upsert Rule",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Upsert Rule"
+        ]
+      }
+    },
+    {
+      "id": "operation-delete-rule",
+      "name": "Delete Rule",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Delete Rule"
+        ]
+      }
+    },
+    {
+      "id": "operation-test-rule",
+      "name": "Test Rule",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Test Rule"
+        ]
+      }
+    },
+    {
+      "id": "operation-reset-rules",
+      "name": "Reset Rules",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Reset Rules"
+        ]
+      }
+    },
+    {
+      "id": "operation-check-rules",
+      "name": "Check Rules",
+      "streamerbot": true,
+      "actions": {
+        "walk-ons": [
+          "Walk Ons - Engine",
+          "Walk Ons - Check Rules"
+        ]
+      }
+    }
+  ]
 }

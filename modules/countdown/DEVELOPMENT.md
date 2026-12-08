@@ -13,3 +13,8 @@ C# tests compile the actual engine against a synthetic CPH adapter and cover ini
 ## Implementation and migration reference
 
 Public standalone installations can use Universal Overlay and Source Modules. The renderer is served from the module package; the existing personal combined shell embeds that renderer with its old countdown drawing suppressed. If Streamer.bot disconnects or the package is not Ready, the renderer hides instead of showing stale countdown text. The countdown advances from its saved end timestamp without requiring a tick service or per-second action calls.
+
+
+## Independent controls foundation
+
+This package requires Companion >=1.5.0 and treats Universal Dock as optional. Native action bodies, identities, state and Phone Deck declarations are unchanged. Host-owned /api/public/runtime/v1/ provides the transport, registry and styles for browser modules; old Dock shared URLs remain host compatibility aliases. Local AI already serves its own settings assets. Test the actual package with only this module installed, including settings/data preservation and missing-Dock behavior. No reimport is required solely for this foundation update.

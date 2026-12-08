@@ -1,10 +1,12 @@
 # Controller Display
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.8.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Show your controller's buttons and sticks in the stream overlay. Windows XInput supplies input while OBS has focus; the module only reads input and never generates game, keyboard or chat commands.
 
 ## Set up
 
-1. Use Companion 1.3.1 or newer on Windows with PowerShell available. Connect an XInput-compatible controller.
+1. Use Companion 1.8.0 or newer on Windows with PowerShell available. Connect an XInput-compatible controller.
 2. Install Controller Display from **Catalogue**. Expand its **Installed** row, **Start** its service and open **Settings** or **Open controls**. You can also select Controller Display under Games in [Universal Dock](../universal-dock/README.md).
 3. Choose **First connected** or a specific **Index 0–3** under Controller. Check **Input status** to confirm that the service sees your device.
 4. Set **X**, **Y**, **Width**, **Height**, **Scale X** and **Scale Y** for your canvas. Check **Enable controller display** and press **Save display**. Fresh installations start disabled; the layout defaults to X 1420, Y 850, width 260, height 190 and scale 1 on each axis.
@@ -35,3 +37,5 @@ Stale native snapshots are cleared to prevent stuck pressed buttons. DISCONNECTE
 The private `module-data/controller-input` directory stores layout and preferences, not input history, viewer data or credentials. Back it up with your setup. Stopping the service also stops its hidden input helper. Updates do not alter drivers, games or OBS source URLs. Its internal package/routing IDs remain controller-input/controller so existing scene rules and phone cards continue to work.
 
 First-party code and drawing: Sethani, MIT.
+
+Companion shows settings, live capture, direct display service and aggregate integration separately. Live capture requires enabled input, a fresh supported signal and the selected connected controller. Synthetic preview does not count as live capture. Universal Overlay and Overlay Visibility remain optional for the direct display.

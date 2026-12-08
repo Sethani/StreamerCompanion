@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq;
 
 public class CPHInline
 {
-    private static readonly object StateLock = new object();
+    private static readonly object StateLock = String.Intern("streamercompanion:shoutout-clips:state:v1");
     private static long LastStartAtMs;
     private const string StateKey = "portable.shoutoutClip.state";
 
@@ -15,6 +15,22 @@ public class CPHInline
         lock (StateLock) return ExecuteMode();
     }
 
+
+ bool Renderer(){
+  JObject payload=Payload(),current=payload["clip"] as JObject;long start;Guid owner,request;
+  if(!Guid.TryParse(Arg("rendererId"),out owner)||!Guid.TryParse(Arg("playbackRequestId"),out request)||!Int64.TryParse(Arg("startedAtMs"),out start)||start<=0)throw new Exception("Invalid renderer request identity.");
+  if((int?)payload["rendererProtocol"]!=1||(bool?)current?["visible"]!=true||(long?)current["startedAtMs"]!=start||(string)current["requestId"]!=request.ToString())return true;
+  string existing=(string)current["rendererId"]??"",operation=Arg("rendererOperation");
+  if(operation=="claim"){
+   if(existing!="")return true;
+   if((long?)current["hideAtMs"]>0&&(long)current["hideAtMs"]<=Now())return true;
+   current["rendererId"]=owner.ToString();
+  }else if(operation=="complete"){
+   if(existing!=owner.ToString())return true;
+   payload["clip"]=Hidden();
+  }else throw new Exception("Unknown renderer operation.");
+  payload["serverTimeMs"]=Now();return Write(payload);
+ }
     private bool ExecuteMode()
     {
         try
@@ -25,6 +41,7 @@ public class CPHInline
             if (mode == "configure") return Configure();
             if (mode == "play") return Play();
             if (mode == "stop") return Stop();
+            if (mode == "renderer") return Renderer();
             throw new Exception("Unknown shoutout clip mode: " + mode);
         }
         catch (Exception ex)
@@ -49,14 +66,14 @@ public class CPHInline
     {
         JObject existing = Payload();
         JObject config = NormalizeConfig(existing["config"] as JObject ?? new JObject());
-        return Write(new JObject { ["moduleVersion"] = "2.2.1", ["serverTimeMs"] = Now(), ["config"] = config, ["clip"] = existing["clip"] ?? Hidden() });
+        return Write(new JObject { ["moduleVersion"] = "2.4.0", ["serverTimeMs"] = Now(), ["config"] = config, ["clip"] = existing["clip"] ?? Hidden() });
     }
 
     private bool Health()
     {
         JObject payload = Payload();
         JObject config = NormalizeConfig(payload["config"] as JObject ?? new JObject());
-        CPH.LogInfo("[shoutout-clips] Health OK: schema=2 module=2.2.1 player=" + (string)config["clip"]?["playerMode"] + " maxSeconds=" + (int)config["maximumDurationSeconds"]);
+        CPH.LogInfo("[shoutout-clips] Health OK: schema=2 module=2.4.0 player=" + (string)config["clip"]?["playerMode"] + " maxSeconds=" + (int)config["maximumDurationSeconds"]);
         return true;
     }
 
@@ -65,7 +82,7 @@ public class CPHInline
         string raw = Arg("config");
         if (String.IsNullOrWhiteSpace(raw)) throw new Exception("Clip config is required.");
         JObject payload = Payload();
-        return Write(new JObject { ["moduleVersion"] = "2.2.1", ["serverTimeMs"] = Now(), ["config"] = NormalizeConfig(JObject.Parse(raw)), ["clip"] = payload["clip"] ?? Hidden() });
+        return Write(new JObject { ["moduleVersion"] = "2.4.0", ["serverTimeMs"] = Now(), ["config"] = NormalizeConfig(JObject.Parse(raw)), ["clip"] = payload["clip"] ?? Hidden() });
     }
 
     private bool Play()
@@ -86,12 +103,14 @@ public class CPHInline
         }
         if (selfRequest != "" && Bool("selfClipRejectWhenBusy", true) && (bool?)existing["clip"]?["visible"] == true && (long?)existing["clip"]?["hideAtMs"] > Now()) throw new Exception("Clip player is busy.");
         // Start identity must remain unique even for two plays in one millisecond.
-        now = Math.Max(now, Math.Max(LastStartAtMs, (long?)existing["clip"]?["lastStartAtMs"] ?? 0) + 1);
+        now = Math.Max(now, Math.Max(LastStartAtMs, Math.Max((long?)existing["lastStartAtMs"] ?? 0, (long?)existing["clip"]?["lastStartAtMs"] ?? 0)) + 1);
         LastStartAtMs = now;
         JObject config = NormalizeConfig(existing["config"] as JObject ?? new JObject());
         int maximumMs = (int)config["maximumDurationSeconds"] * 1000;
         int durationMs = DurationMs(maximumMs);
         JObject clip = new JObject {
+            ["requestId"] = Guid.NewGuid().ToString(),
+            ["rendererId"] = "",
             ["visible"] = true,
             ["clipId"] = clipId,
             ["title"] = Arg("title"),
@@ -107,7 +126,7 @@ public class CPHInline
             accepted[selfRequest] = new JObject { ["clipId"] = clipId, ["startedAtMs"] = now };
             while (accepted.Count > 256) accepted.Properties().First().Remove();
         }
-        JObject payload = new JObject { ["moduleVersion"] = "2.2.1", ["config"] = config, ["clip"] = clip };
+        JObject payload = new JObject { ["moduleVersion"] = "2.4.0", ["config"] = config, ["clip"] = clip };
         payload["acceptedSelfClipRequests"] = accepted;
         payload["serverTimeMs"] = now;
         return Write(payload);
@@ -122,7 +141,7 @@ public class CPHInline
             long active = (long?)existing["clip"]?["startedAtMs"] ?? 0;
             if (active > 0 && active != expected) return true;
         }
-        JObject payload = new JObject { ["moduleVersion"] = "2.2.1", ["config"] = NormalizeConfig(existing["config"] as JObject ?? new JObject()), ["clip"] = Hidden() };
+        JObject payload = new JObject { ["moduleVersion"] = "2.4.0", ["config"] = NormalizeConfig(existing["config"] as JObject ?? new JObject()), ["clip"] = Hidden() };
         payload["serverTimeMs"] = Now();
         return Write(payload);
     }
@@ -168,8 +187,10 @@ public class CPHInline
         JObject previous = Payload();
         foreach (string name in new [] { "acceptedSelfClipRequests", "rejectedSelfClipRequests" })
             if (payload[name] == null && previous[name] != null) payload[name] = previous[name].DeepClone();
+        payload["lastStartAtMs"] = Math.Max((long?)payload["clip"]?["lastStartAtMs"] ?? 0, (long?)previous["lastStartAtMs"] ?? (long?)previous["clip"]?["lastStartAtMs"] ?? 0);
         payload["selfClipRequestProtocol"] = 1;
         payload["durationProtocol"] = 1;
+        payload["rendererProtocol"] = 1;
         long revision = 1;
         try { revision = ((long?)JObject.Parse(Read())["revision"] ?? 0) + 1; } catch {}
         JObject envelope = new JObject {

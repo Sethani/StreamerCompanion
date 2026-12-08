@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "universal-overlay",
   "name": "Universal Overlay",
-  "version": "1.1.1",
+  "version": "1.3.0",
   "description": "Combine supported overlays in one OBS browser source with scene visibility controls.",
   "author": "Sethani",
   "license": "MIT",
@@ -22,15 +22,37 @@
     "id": "universal-overlay",
     "name": "Universal Overlay",
     "category": "System",
-    "order": 0
+    "order": 0,
+    "optionalDependencies": [
+      "universal-dock"
+    ]
   },
   "dependencies": {
     "modules": {
+      "source-modules": "^1.0.0"
+    },
+    "optionalModules": {
       "universal-dock": "^1.1.2"
     },
-    "optionalModules": {},
     "capabilities": {},
-    "companion": ">=1.2.0"
+    "companion": ">=1.9.0"
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "scene-display",
+      "name": "Scene-routed aggregate display",
+      "streamerbot": true,
+      "modules": {
+        "source-modules": "^1.0.0"
+      },
+      "actions": {
+        "source-modules": [
+          "Module Routing - Engine",
+          "Module Routing - Initialize",
+          "Module Routing - Scene Changed"
+        ]
+      }
+    }
+  ]
 }

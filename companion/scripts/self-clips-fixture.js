@@ -14,7 +14,7 @@ async function fixture(root){
   else if(name==='Self Clips - Return Last'){state.usedCount=0;state.remainingCount=2;state.view.clips[0].used=false;}
   if(args.requestId)state.phoneDeckResults[args.requestId]={status:'completed'};publish();
  }
- test.websocket.on('connection',socket=>socket.on('message',raw=>{const m=JSON.parse(raw);if(m.request==='DoAction'&&m.action?.name?.startsWith('Self Clips - '))command(m.action.name,m.args||{});}));
+ const native=require('../../modules/self-clips/streamerbot/export.json').data.actions;test.websocket.on('connection',socket=>{socket.send(JSON.stringify({info:{version:'fixture'}}));socket.on('message',raw=>{const m=JSON.parse(raw);if(m.action?.id)m.action.name=native.find(a=>a.id===m.action.id)?.name;if(m.request==='DoAction'&&m.action?.name?.startsWith('Self Clips - '))command(m.action.name,m.args||{});});});
  publish();return {...test,payload:state,commands:calls,publish,setHold:value=>{hold=value;}};
 }
 module.exports={fixture};

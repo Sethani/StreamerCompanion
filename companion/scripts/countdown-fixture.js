@@ -1,8 +1,8 @@
 const fs = require("node:fs"), path = require("node:path"), http = require("node:http"), { once } = require("node:events");
 const { WebSocketServer } = require("ws");
 const { buildModules } = require("../../scripts/build-modules");
-async function fixture(directory, Host = require("../src/companion-host").CompanionHost) {
-  const output = path.join(directory, "packages"), catalog = buildModules(["countdown", "universal-dock", "universal-overlay", "source-modules"], { output });
+async function fixture(directory, Host = require("../src/companion-host").CompanionHost, options = {}) {
+  const output = path.join(directory, "packages"), catalog = buildModules(options.minimal ? ["countdown"] : ["countdown", "universal-dock", "universal-overlay", "source-modules"], { output });
   const allActions = catalog.modules.flatMap(item => item.streamerbot.requiredActions); let actions = [...allActions];
   const calls = [], globals = new Map(); let revision = 0;
   let payload = { status: "idle", remainingMs: 0, endTimeMs: null, finishedText: "Starting\nsoon", config: { durationSeconds: 300, finishedText: "Starting\nsoon" } };
@@ -21,7 +21,7 @@ async function fixture(directory, Host = require("../src/companion-host").Compan
     publish(next);
   }
   websocket.on("connection", socket => socket.on("message", raw => { const request = JSON.parse(raw); let response = {};
-    if (request.request === "GetActions") response.actions = actions.map(name => ({ name }));
+    if (request.request === "GetActions") response.actions = actions.map(name => typeof name==='string'?{name,enabled:true}:name);
     else if (request.request === "Subscribe") {}
     else if (request.request === 'GetGlobal') response.variables = { [request.variable]: { name: request.variable, value: globals.get(request.variable) } }; else if (request.request === "GetGlobals") response.variables = [...globals].map(([name, value]) => ({ variableName: name, value }));
     else if (request.request === "DoAction") command(request.action.name, request.args);
@@ -32,7 +32,7 @@ async function fixture(directory, Host = require("../src/companion-host").Compan
   const wsUrl = "ws://127.0.0.1:" + websocket.address().port + "/";
   const host = new Host({ version: require("../package.json").version, dataDirectory: path.join(directory, "data"), controlApiPort: port, streamerBotUrl: wsUrl, catalogFetch: async url => { const entry = catalog.modules.find(item => item.package.url === url); if (!entry) throw new Error("No external requests in fixture"); return new Response(fs.readFileSync(path.join(output, path.basename(new URL(url).pathname)))); } });
   host.catalog.catalog = catalog; host.start(); await once(host.controlApi.server, "listening");
-  await host.installCatalogModule("countdown"); await host.installCatalogModule("source-modules"); await host.installCatalogModule("universal-overlay");
+  await host.installCatalogModule("countdown"); if (!options.minimal) { await host.installCatalogModule("source-modules"); await host.installCatalogModule("universal-overlay"); }
   return { host, calls, globals, catalog, output, websocket, wsUrl, base: "http://127.0.0.1:" + port, command, publish, payload: () => payload, setActions: value => { actions = value; }, allActions,
     async close() { await host.services.stopAll(); await host.controlApi.stop(); for (const socket of websocket.clients) socket.terminate(); await new Promise(resolve => websocket.close(resolve)); }
   };

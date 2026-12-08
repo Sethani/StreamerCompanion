@@ -1,10 +1,18 @@
 # Pokemon Encounters
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.10.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Show Pokemon Community Game encounters with artwork, type icons, a catch countdown and cosmetic viewer ball throws. Pokemon Community Game remains authoritative for catches; this module displays events and never catches on a viewer's behalf.
+
+## Independent settings and display
+
+Settings, the direct renderer, cached artwork and local encounter cleanup need only the local service. The two native actions are optional imports: **Chat** is required for genuine live PCG messages, while **Initialize** only seeds an absent aggregate visibility rule. Missing either action does not block the service or its Phone Deck owner. Existing native IDs, triggers and code are unchanged.
+
+Universal Overlay and Overlay Visibility are optional for direct display. Uncached named artwork requires PokeAPI and its selected artwork host; cached successful variants are reused without a new request. This is not a guarantee that every Pokemon image is already cached. Live-input readiness checks the enabled Chat action and service, not the Twitch account or arrival of a PCG message.
 
 ## Set up
 
-1. Use Companion 1.3.1 or newer and connect Streamer.bot's local WebSocket server. Pokemon Community Game must be present in your chat for genuine encounter messages.
+1. Use Companion 1.10.0 or newer and connect Streamer.bot's local WebSocket server. Pokemon Community Game must be present in your chat for genuine encounter messages.
 2. Install Pokemon Encounters from **Catalogue**. Expand its **Installed** row and choose **Import into Streamer.bot…** to import **Pokemon Encounters - Chat** and **Pokemon Encounters - Initialize**. Back up Streamer.bot first and keep only one copy of the chat bridge. Existing current imports need no reimport for this guide update.
 3. **Start** the module service, then open **Settings** or **Open controls**. It is also under Games in [Universal Dock](../universal-dock/README.md).
 4. Check **Enable encounters**. Set Default catch window, Corner, Width in pixels, Background opacity and Show catch countdown. Under **Catch throws**, choose animation, viewer names, duration and queue limit, then **Save**. Fresh installations start disabled.
@@ -36,3 +44,7 @@ The 18 type symbols and 27 ball images are byte-identical to PokeAPI/sprites rev
 
 
 First-party code: Sethani, MIT.
+
+## Minior Meteor lookup (1.9.1)
+
+The PCG label Minior (Meteor) maps explicitly to PokeAPI minior-red-meteor, including the shiny variant. Meteor artwork is cached under that precise variant rather than using a guessed minior-meteor endpoint. Other named variants and cached assets remain unchanged. This service-only fix requires no Pokemon native reimport.

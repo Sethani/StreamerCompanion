@@ -1,5 +1,7 @@
 # Sound Player
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.5.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Play sound effects from a saved library, or draw one sound from a weighted pool. Sound Player handles audio and master volume; [Walk Ons](../walk-ons/README.md) adds viewer entrance rules.
 
 Find it under **Media** in Companion and Universal Dock.
@@ -7,7 +9,7 @@ Find it under **Media** in Companion and Universal Dock.
 ## What you need
 
 - Companion and Streamer.bot running, with the local Streamer.bot WebSocket connection configured.
-- Sound Player and Universal Dock installed, with Sound Player's actions imported.
+- Sound Player installed, with Sound Player's actions imported.
 - [Universal Overlay](../universal-overlay/README.md) open in OBS to produce audio.
 - [Overlay Visibility](../source-modules/README.md), which provides Overlay Visibility for the shared-overlay setup below.
 
@@ -85,3 +87,9 @@ Streamer.bot references: [Set Argument](https://docs.streamer.bot/api/sub-action
 | Existing Walk Ons audio upgrade | Keep backups and use the coordinated Sound/Walk Ons migration; do not import an older bundled audio engine alongside Sound Player. |
 
 Back up Streamer.bot state and Companion's data profile before migration or rollback. Keep legacy media and compatible native/browser code together until verification is complete. Removing a package does not erase imported actions, saved globals or private media.
+
+## Independent settings and Stop (1.3)
+
+Companion1.10 checks each operation separately. Saving configuration and Stop require only their own native wrapper plus Sound Player Engine; missing Play, pool, adapter or Renderer imports do not block those operations. Playback still needs its selected wrapper and Renderer. Native Stop persists inactive state and invalidates the old renderer identity, so late/stale callbacks cannot take ownership back. This slice changes editor/metadata only; no additional native import is needed when current Sound actions are already imported.
+
+Recovery/settings controls refresh readiness, disable while disconnected or awaiting acknowledgement, and do not resend unconfirmed requests. Newer edits made during a save remain unsaved rather than being silently overwritten or marked saved; Stop preserves those drafts. Existing Phone cards/IDs and request acknowledgements are unchanged. Import readiness does not confirm an open renderer or audible device output. No claim of audible playback without an appropriate output host is made.

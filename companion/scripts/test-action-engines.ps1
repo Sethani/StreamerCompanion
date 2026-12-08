@@ -43,14 +43,17 @@ public class FakeCPH {
  public bool ActionExists(string name){return !MissingActions.Contains(name);}
  public bool ObsIsConnected(){return Connected;}
  public bool ObsIsStreaming(){if(!NeverStream && StreamAtMs>0 && ClockMs>=StreamAtMs)Streaming=true;return Streaming;}
- public void ObsSetScene(string name){Scene=name;ObsCalls.Add("scene");}
+ public int SceneDelayMs=0; public bool NeverScene=false; public long SceneAtMs=0; public string PendingScene="";
+ public void ObsSetScene(string name){ObsCalls.Add("scene");if(!NeverScene){PendingScene=name;SceneAtMs=ClockMs+SceneDelayMs;if(SceneDelayMs==0)Scene=name;}}
  public void ObsStartStreaming(){ObsCalls.Add("start");if(!NeverStream){StreamAtMs=ClockMs+StreamDelayMs;if(StreamDelayMs==0)Streaming=true;}}
  public void Wait(int ms){ClockMs+=ms;}
- public string ObsSendRaw(string type,string data){return "{\"scenes\":[{\"sceneName\":\"Synthetic Scene\"}]}";}
+ public string ProgramSnapshot=null;
+ public string ObsSendRaw(string type,string data){if(type=="GetCurrentProgramScene"&&ProgramSnapshot!=null)return "{\"responseData\":{\"currentProgramSceneName\":\""+ProgramSnapshot+"\"}}";return "{\"scenes\":[{\"sceneName\":\"Synthetic Scene\"}]}";}
  public string Scene = "Synthetic Scene";
  public T GetGlobalVar<T>(string key,bool persisted){return Globals.ContainsKey(key)?(T)Globals[key]:default(T);}
  public void SetGlobalVar(string key,object value,bool persisted){if(FailPersist)throw new Exception("Synthetic save failure");Globals[key]=value;}
- public string ObsGetCurrentScene(){return Scene;}
+ public bool FailSceneRead=false;
+ public string ObsGetCurrentScene(){if(FailSceneRead)throw new Exception("Synthetic OBS offline");if(!NeverScene&&SceneAtMs>0&&ClockMs>=SceneAtMs)Scene=PendingScene;return Scene;}
  public void WebsocketBroadcastJson(string json){}
  public void LogInfo(string text){}
  public void LogWarn(string text){}
@@ -151,7 +154,7 @@ Run-Engine $video @{ videoMode = 'play' }
 Assert-True ($video.CPH.Globals['portable.video.state'] -eq $before) 'Play without a registered ID must not choose personal fallback media'
 Run-Engine $video @{ videoMode = 'play'; id = 'companion'; title = 'Synthetic title' }
 $state = $video.CPH.Globals['portable.video.state'] | ConvertFrom-Json
-Assert-True ($state.payload.current.visible -and $state.payload.moduleVersion -eq '2.5.0') 'Video must enter current playback state'
+Assert-True ($state.payload.current.visible -and $state.payload.moduleVersion -eq '2.7.0') 'Video must enter current playback state'
 $start = $state.payload.current.startedAtMs
 Run-Engine $video @{ videoMode = 'stop'; startedAtMs = ($start - 1).ToString() }
 $state = $video.CPH.Globals['portable.video.state'] | ConvertFrom-Json
@@ -199,6 +202,24 @@ Assert-True ($null -eq $state.payload.phoneDeckResults.'failed-save') 'Failed pe
 Run-Engine $routing @{moduleRoutingMode='initialize'}
 $state = $routing.CPH.Globals['portable.moduleRouting.state'] | ConvertFrom-Json
 Assert-True ($state.payload.phoneDeckResults.'routing-one'.status -eq 'completed') 'Refresh must retain terminal results'
+$routing.CPH.Scene='Stale cached scene'
+$routing.CPH.ProgramSnapshot='Already selected Starting Soon'
+Run-Engine $routing @{moduleRoutingMode='initialize'}
+$state=$routing.CPH.Globals['portable.moduleRouting.state']|ConvertFrom-Json
+Assert-True ($state.payload.currentScene -eq 'Already selected Starting Soon') 'OBS connection initialization must publish actual program scene without a scene-change event'
+Assert-True ($state.payload.phoneDeckResults.'routing-one'.status -eq 'completed' -and $state.payload.retained -eq 'synthetic') 'Connection observation must preserve rules, metadata and recovery acknowledgements'
+$routing.CPH.Connected=$false
+Run-Engine $routing @{moduleRoutingMode='initialize'}
+Assert-True ((($routing.CPH.Globals['portable.moduleRouting.state']|ConvertFrom-Json).payload.currentScene) -eq '') 'Disconnected initialization must not advertise a stale program scene'
+$routing.CPH.Connected=$true
+$routing.CPH.ProgramSnapshot=$null
+$routing.CPH.Scene='Synthetic Scene'
+$routing.CPH.FailSceneRead=$true
+Run-Engine $routing @{moduleRoutingMode='save';moduleRoutingJson='{"modules":{"offline":{"mode":"scenes","scenes":["Unavailable Scene"]}}}'}
+$offline=($routing.CPH.Globals['portable.moduleRouting.state']|ConvertFrom-Json).payload
+Assert-True ($offline.modules.offline.scenes[0] -eq 'Unavailable Scene' -and $offline.currentScene -eq '' -and $offline.retained -eq 'synthetic') 'OBS offline must not prevent saved routing or replace retained metadata'
+Assert-True ($routing.CPH.ObsCalls.Count -eq 0 -and $routing.CPH.Actions.Count -eq 0) 'Routing save must not mutate OBS or dispatch an effect'
+$routing.CPH.FailSceneRead=$false
 foreach($mode in @('disabled','scenes','global')) {
  Run-Engine $routing @{moduleRoutingMode='set-mode';moduleRoutingTarget='video';moduleRoutingVisibility=$mode;requestId=('mode-'+$mode)}
  $config = $routing.CPH.Globals['portable.moduleRouting.config'] | ConvertFrom-Json
@@ -309,7 +330,7 @@ $wheel.CPH.Globals['portable.wheel.profiles'] = '{"schemaVersion":2,"moduleVersi
 Run-Engine $wheel @{ wheelActionMode = 'initialize' }
 $wheelConfig = $wheel.CPH.Globals['portable.wheel.profiles'] | ConvertFrom-Json
 $wheelState = $wheel.CPH.Globals['portable.wheel.state'] | ConvertFrom-Json
-Assert-True ($wheelConfig.moduleVersion -eq '2.1.1' -and @($wheelConfig.profiles.PSObject.Properties).Count -eq 3) 'Wheel initialize must retain existing profiles while upgrading the module version'
+Assert-True ($wheelConfig.moduleVersion -eq '2.7.0' -and @($wheelConfig.profiles.PSObject.Properties).Count -eq 3) 'Wheel initialize must retain existing profiles while upgrading the module version'
 Assert-True ($wheelConfig.position.anchor -eq 'bottom-right' -and $wheelConfig.appearance.opacityPercent -eq 71) 'Wheel initialize must preserve placement and appearance'
 Assert-True ($wheelState.payload.status -eq 'idle' -and $wheelState.feature -eq 'wheel') 'Wheel initialize must publish idle state'
 $beforeWait = $wheel.CPH.ClockMs
@@ -343,6 +364,7 @@ Assert-True ($config.enabled -and $config.followupEnabled -and $config.retained 
 $before = $launch.CPH.Globals['portable.streamLaunch.config']
 Run-Engine $launch @{ streamLaunchMode = 'configure'; config = '{"durationSeconds":-1}' }
 Assert-True ($launch.CPH.Globals['portable.streamLaunch.config'] -eq $before) 'Invalid launch save must be atomic'
+$launch.CPH.Scene='Other fixture scene'
 Run-Engine $launch @{ streamLaunchMode = 'launch' }
 $state = ($launch.CPH.Globals['portable.streamLaunch.state'] | ConvertFrom-Json).payload
 Assert-True ($state.status -eq 'complete' -and $state.followup -eq 'requested' -and $state.spotify -eq 'started') 'Launch must complete with explicit optional-step outcomes'
@@ -385,6 +407,30 @@ $delayed.CPH.Globals['portable.streamLaunch.config'] = $launch.CPH.Globals['port
 $delayed.CPH.StreamDelayMs = 2000
 Run-Engine $delayed @{ streamLaunchMode = 'launch' }
 Assert-True ($delayed.Requests.Contains('/api/spotify/stream-start?durationSeconds=58')) 'Spotify must receive remaining countdown time after OBS confirmation, not restart a second full clock'
+$withoutTimer = [EngineTest.SyntheticLaunch]::new()
+$withoutTimer.CPH.Globals['portable.streamLaunch.config'] = '{"enabled":true,"countdownEnabled":false,"spotifyEnabled":false,"followupEnabled":false,"fallbackEnabled":true,"startingSoonScene":"Synthetic Scene"}'
+[void]$withoutTimer.CPH.MissingActions.Add('Countdown - Start')
+Run-Engine $withoutTimer @{ streamLaunchMode = 'launch' }
+Assert-True ((($withoutTimer.CPH.Globals['portable.streamLaunch.state'] | ConvertFrom-Json).payload.status) -eq 'complete' -and $withoutTimer.CPH.Actions.Count -eq 0 -and -not $withoutTimer.CPH.Globals.ContainsKey('portable.countdown.state')) 'Timer-free launch must work without Countdown or mutate its state'
+Assert-True ($withoutTimer.Requests.Count -eq 0) 'Disabled Spotify must not receive requests'
+$musicOnly = [EngineTest.SyntheticLaunch]::new()
+$musicOnly.CPH.Globals['portable.streamLaunch.config'] = '{"enabled":true,"countdownEnabled":false,"spotifyEnabled":true,"followupEnabled":false,"durationSeconds":60,"startingSoonScene":"Synthetic Scene"}'
+[void]$musicOnly.CPH.MissingActions.Add('Countdown - Start')
+$musicOnly.CPH.StreamDelayMs = 2000
+Run-Engine $musicOnly @{ streamLaunchMode = 'launch' }
+Assert-True ($musicOnly.Requests.Contains('/api/spotify/stream-start?durationSeconds=60') -and $musicOnly.CPH.Actions.Count -eq 0) 'Music-only fade window begins after OBS confirmation'
+$missingTimer = [EngineTest.SyntheticLaunch]::new()
+$missingTimer.CPH.Globals['portable.streamLaunch.config'] = $launch.CPH.Globals['portable.streamLaunch.config']
+[void]$missingTimer.CPH.MissingActions.Add('Countdown - Start')
+Run-Engine $missingTimer @{ streamLaunchMode = 'launch' }
+Assert-True ($missingTimer.CPH.Actions.Count -eq 0 -and $missingTimer.CPH.ObsCalls.Count -eq 0) 'Enabled missing Countdown must fail before effects'
+$timerFreeFallback = [EngineTest.SyntheticLaunch]::new()
+$timerFreeFallback.CPH.Globals['portable.streamLaunch.config'] = $withoutTimer.CPH.Globals['portable.streamLaunch.config']
+$timerFreeFallback.CPH.Streaming = $true
+Run-Engine $timerFreeFallback @{ streamLaunchMode = 'fallback' }
+Run-Engine $timerFreeFallback @{ streamLaunchMode = 'fallback' }
+Assert-True ($timerFreeFallback.CPH.Actions.Count -eq 0 -and $timerFreeFallback.CPH.ObsCalls.Count -eq 0 -and -not $timerFreeFallback.CPH.Globals.ContainsKey('portable.countdown.state')) 'Timer-free fallback must leave OBS and Countdown untouched'
+Write-Output 'Optional Countdown native paths passed with synthetic sinks.'
 $interrupted = [EngineTest.SyntheticLaunch]::new()
 $interrupted.CPH.Globals['portable.streamLaunch.config'] = $launch.CPH.Globals['portable.streamLaunch.config']
 $interrupted.CPH.Globals['portable.streamLaunch.state'] = '{"payload":{"status":"starting","launchId":"synthetic-interrupted"}}'
@@ -437,6 +483,7 @@ $walkState = ($walk.CPH.Globals['portable.walkOns.state'] | ConvertFrom-Json).pa
 Assert-True ($walkState.config.roster.fixture.type -eq 'soundpool' -and $walkState.config.sounds.'sound-a'.label -eq 'Synthetic') 'Restart must preserve private configuration'
 $videoWalk = [EngineTest.WalkOnsInline]::new()
 $videoWalk.CPH.RunActionHook = [System.Action[string]] { param($name) if ($name -eq 'Video - Play') { [EngineTest.WalkOnRecorder]::Video($videoWalk.CPH) } }
+$videoWalk.CPH.Globals['portable.video.state'] = '{"payload":{"rendererProtocol":1,"brbRequestProtocol":1}}'
 $videoWalk.args = $videoWalk.CPH.Arguments
 Run-Engine $videoWalk @{ walkOnsMode = 'initialize' }
 Run-Engine $videoWalk @{ walkOnsMode = 'configure'; config = '{"roster":{"fixture":{"type":"video","value":"synthetic-video"}},"settings":{"oncePerStream":true}}' }
@@ -502,3 +549,30 @@ Write-Output 'Actual Shoutout Clips C# passed: saved layout/mute/title preservat
 & (Join-Path $PSScriptRoot 'test-self-clips-engines.ps1')
 
 & (Join-Path $PSScriptRoot 'test-brb-engines.ps1')
+
+& (Join-Path $PSScriptRoot 'test-personal-checklist-engines.ps1')
+
+& (Join-Path $PSScriptRoot 'test-listener-audio-engine.ps1')
+
+# Initial OBS scene and asynchronous selection regression; no real OBS effects.
+$already=[EngineTest.SyntheticLaunch]::new()
+$already.CPH.Globals['portable.streamLaunch.config']=$launch.CPH.Globals['portable.streamLaunch.config']
+Run-Engine $already @{ streamLaunchMode='launch' }
+Assert-True (($already.CPH.ObsCalls -join ',') -eq 'start' -and $already.CPH.Actions.Contains('Countdown - Start')) 'Already selected Starting Soon must launch without relying on a scene change'
+$sceneDelay=[EngineTest.SyntheticLaunch]::new()
+$sceneDelay.CPH.Globals['portable.streamLaunch.config']=$launch.CPH.Globals['portable.streamLaunch.config']
+$sceneDelay.CPH.Scene='Other fixture scene';$sceneDelay.CPH.SceneDelayMs=1200
+Run-Engine $sceneDelay @{ streamLaunchMode='launch' }
+Assert-True ($sceneDelay.CPH.Streaming -and $sceneDelay.CPH.Actions.Contains('Countdown - Start') -and $sceneDelay.CPH.ClockMs -ge 2000000001200) 'Asynchronous scene readback must settle before countdown/start'
+$sceneFailure=[EngineTest.SyntheticLaunch]::new()
+$sceneFailure.CPH.Globals['portable.streamLaunch.config']=$launch.CPH.Globals['portable.streamLaunch.config']
+$sceneFailure.CPH.Scene='Other fixture scene';$sceneFailure.CPH.NeverScene=$true
+Run-Engine $sceneFailure @{ streamLaunchMode='launch' }
+Assert-True (-not $sceneFailure.CPH.Streaming -and $sceneFailure.CPH.Actions.Count -eq 0 -and $sceneFailure.Requests.Count -eq 1) 'Unconfirmed scene must time out without countdown, playback or follow-up'
+Write-Output 'Starting Soon launch regression passed: already selected scene, delayed confirmation, bounded failure and no reliance on scene-change events.'
+
+$authoritative=[EngineTest.SyntheticLaunch]::new()
+$authoritative.CPH.Globals['portable.streamLaunch.config']=$launch.CPH.Globals['portable.streamLaunch.config']
+$authoritative.CPH.Scene='Stale cached scene';$authoritative.CPH.ProgramSnapshot='Synthetic Scene'
+Run-Engine $authoritative @{ streamLaunchMode='launch' }
+Assert-True (($authoritative.CPH.ObsCalls -join ',') -eq 'start') 'Current program-scene response must take precedence over a stale native cache'

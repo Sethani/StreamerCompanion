@@ -1,14 +1,22 @@
 # Archipelago
 
+Universal Dock is optional. Open this module’s settings or controls directly from Companion. This package requires Companion **1.8.0 or newer**. Other feature-specific requirements below still apply. This controls/asset update does not change native action code or require reimporting already-current actions.
+
 Show selected Archipelago players' progress, logic and recent activity on stream. Choose rooms and slots reported by Archipelago Controller; Companion remembers display choices separately for each room.
+
+## Independent settings and display
+
+Settings and the direct renderer require only this local service. Controller is required for fresh room data and room actions, not to change the connection or preserve existing display choices. A saved room and its slots remain visible when unavailable, including after a restart. Saving the existing room is allowed offline; selecting a new room still requires Controller to report it. Unavailable room actions stay disabled.
+
+Companion reports settings, direct display, selected live data and optional aggregate integration separately. Live-data readiness means the latest Controller poll succeeded with a room and slots selected; it does not certify fresh calculations or every component. Existing generation-change guards still require reselecting slots for a new generation. Direct display needs no Streamer.bot, Universal Dock, Universal Overlay, Overlay Visibility or Phone Deck.
 
 ## Before you start
 
-Use Companion 1.3.1 or newer and Archipelago Controller with Room data API 2.2 running locally. The default Controller address is `http://127.0.0.1:38283/api/controller/v2`. Expose the rooms you want in Controller. Controller owns the game connection and calculations; this module needs no Streamer.bot import or local logic worker.
+Use Companion 1.8.0 or newer and Archipelago Controller with Room data API 2.2 running locally. The default Controller address is `http://127.0.0.1:38283/api/controller/v2`. Expose the rooms you want in Controller. Controller owns the game connection and calculations; this module needs no Streamer.bot import or local logic worker.
 
 ## Set up your display
 
-1. Install Archipelago from **Catalogue**. In **Installed**, expand its row and **Start** the service, then open **Settings**. Universal Dock is installed as a dependency.
+1. Install Archipelago from **Catalogue**. In **Installed**, expand its row and **Start** the service, then open **Settings**. Universal Dock is available separately if you want combined controls.
 2. Under **Available rooms**, choose your room. Use **Reload rooms** if it is missing.
 3. Under **Slots**, check **Include** for the players you want, or use **Select all**. Choose **Percentage** and **Logic** independently for each included slot.
 4. Under **On stream**, choose Progress, Goals, Logic, Activity and Player names as needed. Check **Enable this overlay**, then **Save display**. A fresh installation displays nothing until configured.

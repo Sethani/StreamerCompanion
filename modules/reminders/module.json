@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "id": "reminders",
   "name": "Reminders",
-  "version": "1.0.3",
-  "description": "Private viewer reminder backlogs with chat commands and dock-only management.",
+  "version": "1.3.0",
+  "description": "Private viewer reminder backlogs with chat commands and independent Companion controls.",
   "author": "Sethani",
   "license": "MIT",
   "documentation": "README.md",
@@ -17,18 +17,37 @@
       "Reminders - List Mine",
       "Reminders - Complete",
       "Reminders - Restore",
-      "Reminders - Delete"
+      "Reminders - Delete",
+      "Reminders - Send Chat",
+      "Reminders - Basic Chat"
     ],
-    "importFile": "streamerbot/reminders.sb"
+    "importFile": "streamerbot/reminders.sb",
+    "chatDelivery": {
+      "senderAction": "Reminders - Send Chat",
+      "senderId": "e6358cba-e245-4bb9-a148-b301071a8568",
+      "basicAction": "Reminders - Basic Chat",
+      "basicId": "b04cb387-3a17-41c7-ae6e-c3653b3e1d01",
+      "routingAction": "Chat - All Platforms",
+      "group": "Reminders",
+      "feature": "remindersChatDelivery",
+      "policyKey": "portable.chatDelivery.reminders.policy",
+      "stateKey": "portable.chatDelivery.reminders.state",
+      "routingRequirements": [
+        "Chat - All Platforms",
+        "Chat - Twitch",
+        "Chat - Engine",
+        "Chat - Twitch Send"
+      ]
+    }
   },
   "dependencies": {
-    "modules": {
-      "chat-routing": "^1.0.1",
-      "universal-dock": "^1.1.0"
+    "modules": {},
+    "optionalModules": {
+      "universal-dock": "^1.1.0",
+      "chat-routing": "^1.0.1"
     },
-    "optionalModules": {},
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.10.0"
   },
   "web": {
     "root": "web"
@@ -42,20 +61,23 @@
     "ownership": "streamerbot",
     "overlays": [],
     "actions": [
+      "Reminders - Engine",
       "Reminders - Initialize",
       "Reminders - Health",
       "Reminders - Add",
       "Reminders - List Mine",
       "Reminders - Complete",
       "Reminders - Restore",
-      "Reminders - Delete"
+      "Reminders - Delete",
+      "Reminders - Send Chat"
     ],
     "dependencies": [
-      "chat-routing",
-      "universal-dock",
       "streamerbot-websocket"
     ],
-    "optionalDependencies": [],
+    "optionalDependencies": [
+      "universal-dock",
+      "chat-routing"
+    ],
     "settings": [
       "maximumPerTarget",
       "messageLength"
@@ -196,7 +218,146 @@
           "fields": []
         }
       ]
+    },
+    "transports": [
+      {
+        "feature": "remindersChatDelivery",
+        "stateKey": "portable.chatDelivery.reminders.state",
+        "actionPrefix": "Reminders"
+      }
+    ],
+    "chatDelivery": {
+      "feature": "remindersChatDelivery"
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "chat-settings",
+      "name": "Chat delivery settings",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "storage",
+      "name": "Private backlog and Phone controls",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine"
+        ]
+      }
+    },
+    {
+      "id": "initialize",
+      "name": "Load or migrate saved reminders",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine",
+          "Reminders - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Read-only native health",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine",
+          "Reminders - Health"
+        ]
+      }
+    },
+    {
+      "id": "complete",
+      "name": "Complete reminders",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine",
+          "Reminders - Complete"
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "name": "Restore reminders",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine",
+          "Reminders - Restore"
+        ]
+      }
+    },
+    {
+      "id": "delete",
+      "name": "Delete reminders",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine",
+          "Reminders - Delete"
+        ]
+      }
+    },
+    {
+      "id": "add",
+      "name": "Chat reminder input",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine",
+          "Reminders - Add"
+        ]
+      }
+    },
+    {
+      "id": "list",
+      "name": "Own-reminder chat command",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Engine",
+          "Reminders - List Mine"
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "name": "Basic Twitch replies",
+      "streamerbot": true,
+      "actions": {
+        "reminders": [
+          "Reminders - Send Chat",
+          "Reminders - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "routing",
+      "name": "Optional routed replies",
+      "streamerbot": true,
+      "modules": {
+        "chat-routing": "^1.0.1"
+      },
+      "actions": {
+        "reminders": [
+          "Reminders - Send Chat"
+        ],
+        "chat-routing": [
+          "Chat - All Platforms",
+          "Chat - Twitch",
+          "Chat - Engine",
+          "Chat - Twitch Send"
+        ]
+      }
+    }
+  ]
 }

@@ -56,7 +56,7 @@ async function phone(directory) {
     payload.phoneDeckVersion = 0; await providers.refresh(); assert.ok(providers.catalog().find(g => g.packageId === 'sound-player').controls.every(c => c.reason));
     assert.equal(JSON.stringify(f.deck.service.config), saved, 'Discovery/operations must not edit layout');
     const old = require('../../modules/walk-ons/module.json').ui.phoneDeck;
-    for (const c of old.controls) assert.equal(schema.revision(old, c), contract.existingWalkOnsPhoneRevisions[c.id], 'Existing phone cards remain valid');
+    for (const c of old.controls.filter(c=>Object.hasOwn(contract.existingWalkOnsPhoneRevisions,c.id))) assert.equal(schema.revision(old, c), contract.existingWalkOnsPhoneRevisions[c.id], 'Existing phone cards remain valid');
   } finally { await fixture?.close(); }
 }
 function media(directory) {

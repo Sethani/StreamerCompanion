@@ -14,7 +14,7 @@ async function fixture(directory, runtimePath) {
     }
     if (!String(address).startsWith("https://pokeapi.co/api/v2/pokemon/")) throw new Error("Unexpected fixture network request");
     const slug = String(address).split("/").at(-1);
-    if (["sawsbuck-summer", "missing-form"].includes(slug)) return new Response("Not found", {status:404});
+    if (["sawsbuck-summer", "missing-form", "minior-meteor"].includes(slug)) return new Response("Not found", {status:404});
     return new Response(JSON.stringify({ id: slug==='shinx'?403:13, name: slug, sprites: { ...(slug==='shinx'?{versions:{'generation-ix':{'scarlet-violet':{front_female:'https://synthetic.invalid/female.png',front_shiny_female:'https://synthetic.invalid/female-shiny.png'}}}}:{}),other: { "official-artwork": { front_default: "https://synthetic.invalid/art.png", front_shiny: "https://synthetic.invalid/art.png" } } }, types: [{ slot: 1, type: { name: "bug", url: "https://pokeapi.co/api/v2/type/7/" } }, { slot: 2, type: { name: "poison", url: "https://pokeapi.co/api/v2/type/4/" } }] }));
   } });
   const port = await service.start();

@@ -16,7 +16,7 @@ async function main() {
   try {
     const output = path.join(root, "packages");
     const catalog = buildModules(["universal-dock", "walk-ons", "sound-player"], { output });
-    const packagePath = path.join(output, "walk-ons-3.0.2.streammodule");
+    const packagePath = path.join(output, "walk-ons-"+require("../../modules/walk-ons/module.json").version+".streammodule");
     const zip = new AdmZip(packagePath);
     const manifest = JSON.parse(zip.readAsText("module.json"));
     const bytes = Buffer.from(zip.readAsText("streamerbot/walk-ons.sb"), "base64");
@@ -24,12 +24,12 @@ async function main() {
     const exported = JSON.parse(zlib.gunzipSync(bytes.subarray(4)));
     const actions = exported.data.actions;
     assert.deepEqual(actions.map((action) => action.name), manifest.streamerbot.requiredActions);
-    assert.equal(actions.length, 16);
+    assert.equal(actions.length, 21);
     assert.equal(manifest.media.kind, "audio");
     assert.deepEqual(manifest.ui.overlays, []);
     assert.equal(manifest.service, undefined);
-    assert.equal(manifest.dependencies.modules["universal-dock"], "^1.1.1");
-    assert.equal(manifest.dependencies.optionalModules.video, "^2.3.0");
+    assert.equal(manifest.dependencies.optionalModules["universal-dock"], "^1.1.1");
+    assert.equal(manifest.dependencies.optionalModules.video, "^2.7.0");
     assert.deepEqual(manifest.ui.transports, undefined);
 
     const expected = {

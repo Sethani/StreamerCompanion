@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 2,
+  "id": "auto-shoutouts",
+  "name": "Auto Shoutouts",
+  "version": "1.4.0",
+  "description": "Choose shared follow lists, first-chat policy and shoutout effects.",
+  "author": "Sethani",
+  "license": "MIT",
+  "configurationRequired": false,
+  "documentation": "README.md",
+  "developerDocumentation": "DEVELOPMENT.md",
+  "streamerbot": {
+    "requiredActions": [
+      "Auto Shoutouts - Engine",
+      "Auto Shoutouts - Initialize",
+      "Auto Shoutouts - Health",
+      "Auto Shoutouts - Configure",
+      "Auto Shoutouts - Enable",
+      "Auto Shoutouts - Disable",
+      "Auto Shoutouts - Reset Session",
+      "Auto Shoutouts - Sync Follows",
+      "Auto Shoutouts - Add",
+      "Auto Shoutouts - Remove",
+      "Auto Shoutouts - Exclude",
+      "Auto Shoutouts - Unexclude",
+      "Auto shoutout chat watcher",
+      "Sync auto shoutout follows",
+      "List auto shoutout follows",
+      "Add auto shoutout user",
+      "Remove auto shoutout user",
+      "Exclude auto shoutout user",
+      "Unexclude auto shoutout user",
+      "Auto Shoutouts - Send Chat",
+      "Auto Shoutouts - Basic Chat"
+    ],
+    "importFile": "streamerbot/auto-shoutouts.sb",
+    "chatDelivery": {
+      "senderAction": "Auto Shoutouts - Send Chat",
+      "senderId": "866088ec-f0d3-40a7-ac48-2f325eb82520",
+      "basicAction": "Auto Shoutouts - Basic Chat",
+      "basicId": "211a31b1-2551-46aa-af2a-fb04b7dd7363",
+      "routingAction": "Chat - Twitch Send",
+      "group": "Auto Shoutouts",
+      "feature": "autoShoutoutsChatDelivery",
+      "policyKey": "portable.chatDelivery.auto-shoutouts.policy",
+      "stateKey": "portable.chatDelivery.auto-shoutouts.state",
+      "routingRequirements": [
+        "Chat - All Platforms",
+        "Chat - Twitch",
+        "Chat - Engine",
+        "Chat - Twitch Send"
+      ]
+    }
+  },
+  "dependencies": {
+    "modules": {},
+    "optionalModules": {
+      "shoutout-clips": "^2.4.0",
+      "local-ai": "^1.0.0",
+      "universal-dock": "^1.1.1",
+      "chat-routing": "^1.0.1"
+    },
+    "capabilities": {},
+    "companion": ">=1.10.0"
+  },
+  "web": {
+    "root": "web"
+  },
+  "ui": {
+    "id": "autoShoutout",
+    "name": "Auto Shoutouts",
+    "category": "Chat",
+    "order": 30,
+    "dockPage": "/auto-shoutouts/index.html",
+    "ownership": "streamerbot",
+    "actions": [
+      "Auto Shoutouts - Engine",
+      "Auto Shoutouts - Initialize",
+      "Auto Shoutouts - Health",
+      "Auto Shoutouts - Configure",
+      "Auto Shoutouts - Enable",
+      "Auto Shoutouts - Disable",
+      "Auto Shoutouts - Reset Session",
+      "Auto Shoutouts - Sync Follows",
+      "Auto Shoutouts - Add",
+      "Auto Shoutouts - Remove",
+      "Auto Shoutouts - Exclude",
+      "Auto Shoutouts - Unexclude",
+      "Auto Shoutouts - Send Chat"
+    ],
+    "dependencies": [
+      "streamerbot-websocket"
+    ],
+    "optionalDependencies": [
+      "universal-dock",
+      "chat-routing"
+    ],
+    "settings": [
+      "enabled",
+      "sourceLists",
+      "firstChat",
+      "effects",
+      "messageTemplate"
+    ],
+    "tests": [],
+    "transport": {
+      "feature": "autoShoutout",
+      "stateKey": "portable.autoShoutouts.state",
+      "actionPrefix": "Auto Shoutouts"
+    },
+    "phoneDeck": {
+      "schemaVersion": 1,
+      "owner": {
+        "transport": "streamerbot"
+      },
+      "state": {
+        "global": "portable.autoShoutouts.state",
+        "fields": {
+          "enabled": "payload.enabled",
+          "followedCount": "payload.followedCount",
+          "manualCount": "payload.manualCount",
+          "excludedCount": "payload.excludedCount",
+          "sessionCount": "payload.sessionCount",
+          "lastStatus": "payload.lastStatus"
+        },
+        "ack": {
+          "path": "payload.phoneDeckResults",
+          "requestId": "$key",
+          "status": "status"
+        }
+      },
+      "actions": {
+        "enable": {
+          "id": "66432308-dee2-4341-bd7a-2cfef398507b",
+          "args": {}
+        },
+        "disable": {
+          "id": "c77c37db-9b0d-4c5a-ac42-c7c64424264a",
+          "args": {}
+        },
+        "reset": {
+          "id": "9861204b-028d-4d01-af37-3c4f86e21963",
+          "args": {
+            "confirmed": true
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "enable",
+          "name": "Enable first-chat shoutouts",
+          "kind": "button",
+          "action": "enable",
+          "confirm": true,
+          "fields": []
+        },
+        {
+          "id": "disable",
+          "name": "Pause first-chat shoutouts",
+          "kind": "button",
+          "action": "disable",
+          "fields": []
+        },
+        {
+          "id": "reset",
+          "name": "Clear shoutout session eligibility",
+          "kind": "button",
+          "action": "reset",
+          "confirm": true,
+          "fields": []
+        },
+        {
+          "id": "status",
+          "name": "Auto Shoutouts status",
+          "kind": "widget",
+          "display": [
+            "enabled",
+            "followedCount",
+            "manualCount",
+            "excludedCount",
+            "sessionCount",
+            "lastStatus"
+          ],
+          "displayLabels": {
+            "enabled": "First-chat shoutouts enabled",
+            "followedCount": "Followed channels",
+            "manualCount": "Manual channels",
+            "excludedCount": "Excluded channels",
+            "sessionCount": "Claimed this session",
+            "lastStatus": "Last outcome"
+          },
+          "fields": []
+        }
+      ]
+    },
+    "transports": [
+      {
+        "feature": "autoShoutoutsChatDelivery",
+        "stateKey": "portable.chatDelivery.auto-shoutouts.state",
+        "actionPrefix": "Auto Shoutouts"
+      }
+    ],
+    "chatDelivery": {
+      "feature": "autoShoutoutsChatDelivery"
+    }
+  },
+  "features": [
+    {
+      "id": "configuration",
+      "name": "Settings and shared lists"
+    },
+    {
+      "id": "automation",
+      "name": "First-chat automation",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto shoutout chat watcher"
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "name": "Basic Twitch text",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Send Chat",
+          "Auto Shoutouts - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "routing",
+      "name": "Optional routed text",
+      "streamerbot": true,
+      "modules": {
+        "chat-routing": "^1.0.1"
+      },
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Send Chat"
+        ],
+        "chat-routing": [
+          "Chat - All Platforms",
+          "Chat - Twitch",
+          "Chat - Engine",
+          "Chat - Twitch Send"
+        ]
+      }
+    },
+    {
+      "id": "clip",
+      "name": "Optional clip playback",
+      "streamerbot": true,
+      "modules": {
+        "shoutout-clips": "^2.4.0"
+      },
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine"
+        ],
+        "shoutout-clips": [
+          "Shoutout Clips - Engine",
+          "Shoutout Clips - Play",
+          "Shoutout Clips - Renderer"
+        ]
+      }
+    },
+    {
+      "id": "ai",
+      "name": "Optional AI wording (template fallback)",
+      "modules": {
+        "local-ai": "^1.0.0"
+      }
+    },
+    {
+      "id": "chat-settings",
+      "name": "Chat delivery settings",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Send Chat"
+        ]
+      }
+    },
+    {
+      "id": "initialize",
+      "name": "Auto Shoutouts: Initialize",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "name": "Auto Shoutouts: Health",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Health"
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Auto Shoutouts: Configure",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Configure"
+        ]
+      }
+    },
+    {
+      "id": "enable",
+      "name": "Auto Shoutouts: Enable",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Enable"
+        ]
+      }
+    },
+    {
+      "id": "pause",
+      "name": "Auto Shoutouts: Disable",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Disable"
+        ]
+      }
+    },
+    {
+      "id": "reset-session",
+      "name": "Auto Shoutouts: Reset Session",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Reset Session"
+        ]
+      }
+    },
+    {
+      "id": "sync-follows",
+      "name": "Auto Shoutouts: Sync Follows",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Sync Follows"
+        ]
+      }
+    },
+    {
+      "id": "add",
+      "name": "Auto Shoutouts: Add",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Add"
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "name": "Auto Shoutouts: Remove",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Remove"
+        ]
+      }
+    },
+    {
+      "id": "exclude",
+      "name": "Auto Shoutouts: Exclude",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Exclude"
+        ]
+      }
+    },
+    {
+      "id": "unexclude",
+      "name": "Auto Shoutouts: Unexclude",
+      "streamerbot": true,
+      "actions": {
+        "auto-shoutouts": [
+          "Auto Shoutouts - Engine",
+          "Auto Shoutouts - Unexclude"
+        ]
+      }
+    }
+  ]
+}

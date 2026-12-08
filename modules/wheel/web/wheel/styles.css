@@ -29,7 +29,7 @@ button.primary { background: #157d76; border-color: #29a69d; }
 button.danger { color: #ffc1c1; }
 .entries-heading { margin-top: 12px; }
 .entries { display: grid; gap: 6px; margin-top: 7px; }
-.entry-row { display: grid; grid-template-columns: 28px minmax(130px, 1fr) 92px 34px; align-items: end; gap: 6px; }
+.entry-row { display: grid; grid-template-columns: 28px minmax(130px, 1fr) 80px minmax(155px, 1fr) 34px; align-items: end; gap: 6px; }
 .drag-buttons { display: grid; gap: 2px; }
 .drag-buttons button, .remove-entry { width: 28px; height: 25px; padding: 0; }
 .palette { display: grid; grid-template-columns: repeat(8, minmax(42px, 1fr)); gap: 6px; }
@@ -41,3 +41,7 @@ legend { color: #b9c2c3; font-size: .78rem; }
 #dirty-indicator.dirty { color: #ffd56b; }
 @media (max-width:720px) { .status-grid,.profile-grid,.settings-grid,.settings-grid.four { grid-template-columns:1fr 1fr; } .palette { grid-template-columns:repeat(4,1fr); } .action-row { flex-wrap:wrap; } }
 @media (max-width:440px) { .status-grid,.profile-grid,.settings-grid,.settings-grid.four { grid-template-columns:1fr; } }
+
+@media (max-width:720px) { .entry-row { grid-template-columns:28px minmax(0,1fr) 70px 34px; } .entry-destination { grid-column:2 / 4; grid-row:2; } .remove-entry { grid-column:4; grid-row:1; } }
+
+[hidden]{display:none!important}#binding-form{display:grid;gap:12px;margin:12px 0}#binding-form input[type=checkbox]{width:auto}#binding-list{list-style:none;padding:0;display:grid;gap:8px}#binding-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#binding-list li span{flex:1;min-width:140px;overflow-wrap:anywhere}#binding-recipe{white-space:pre-wrap;overflow-wrap:anywhere}#binding-preview{overflow-wrap:anywhere}

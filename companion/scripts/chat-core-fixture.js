@@ -10,8 +10,8 @@ async function fixture(root,options={}){
  const factory=options.runtimePath?require(options.runtimePath).createService:createService;
  const service=factory({dataDirectory:root,port:0,reconnectDelay:50,lookupTimeout:100,...options.serviceOptions,fetch:async(url,init)=>{
   lookups.push(url);if(responses)return responses(url,init);
-  if(url.endsWith('/api/pronouns'))return Response.json([{name:'theythem',display:'They/Them'}]);
-  if(url.includes('/api/users/'))return Response.json([{pronoun_id:'theythem'}]);
+  if(url.endsWith('/v1/pronouns'))return Response.json([{name:'theythem',display:'They/Them'},{name:'sheher',display:'She/Her'}]);
+  if(url.includes('/v1/users/'))return Response.json([{pronoun_id:'theythem'}]);
   if(url.startsWith('https://pluralmind.chat/'))return Response.json({id:'fixture-system',color:'#00ff00',pronouns:'They/Them',members:[{id:'member',name:'Fixture Member',color:'#ff00ff',pronouns:'She/Her',proxies:[{text:'M:',type:1}],require_space:false,case_sensitive:false}]});
   throw Error('Non-fixture network request');
  }});

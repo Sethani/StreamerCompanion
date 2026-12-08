@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="container">
+  <main class="container"><p id="feature-availability" role="status"></p>
     <header class="toolbar">
       <strong>Cameras</strong>
       <span id="connection" class="status">Checking OBS</span>
@@ -77,7 +77,7 @@
       </div><datalist id="scene-options"></datalist><datalist id="input-options"></datalist><button id="save-mappings" type="button">Save mappings</button>
     </details><p id="feedback" class="feedback" aria-live="polite"></p>
   </main>
-  <script src="../../universal-dock/shared/streamerbot-transport.js"></script>
+  <script src="/api/public/runtime/v1/streamerbot-transport.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "chat-archive",
   "name": "Chat Archive",
-  "version": "1.2.1",
+  "version": "1.4.0",
   "description": "Private searchable chat history, retention and CSV/JSON exports from the Live Chatbox feed.",
   "author": "Sethani",
   "license": "MIT",
@@ -11,15 +11,15 @@
     "requiredActions": []
   },
   "dependencies": {
-    "modules": {
-      "chat-core": "^1.4.1",
-      "universal-dock": "^1.1.0"
+    "modules": {},
+    "optionalModules": {
+      "universal-dock": "^1.1.0",
+      "chat-core": "^1.4.1"
     },
-    "optionalModules": {},
     "capabilities": {
       "embedded-node": "required"
     },
-    "companion": ">=1.3.1"
+    "companion": ">=1.7.0"
   },
   "service": {
     "apiVersion": 1,
@@ -40,11 +40,11 @@
     "ownership": "node",
     "overlays": [],
     "actions": [],
-    "dependencies": [
-      "chat-core",
-      "universal-dock"
+    "dependencies": [],
+    "optionalDependencies": [
+      "universal-dock",
+      "chat-core"
     ],
-    "optionalDependencies": [],
     "settings": [
       "enabled",
       "retentionDays",
@@ -54,5 +54,24 @@
     "tests": [],
     "links": []
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "history",
+      "name": "Search and export stored history",
+      "service": true
+    },
+    {
+      "id": "capture",
+      "name": "Capture new chat messages",
+      "modules": {
+        "chat-core": "^1.4.1"
+      },
+      "service": true,
+      "health": [
+        "enabled",
+        "connected"
+      ]
+    }
+  ]
 }

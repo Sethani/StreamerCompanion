@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "cameras",
   "name": "Cameras",
-  "version": "2.0.5",
+  "version": "2.3.0",
   "description": "Switch OBS camera modes and map existing scenes and sources.",
   "author": "Sethani",
   "license": "MIT",
@@ -24,14 +24,13 @@
     "importFile": "streamerbot/cameras.sb"
   },
   "dependencies": {
-    "modules": {
+    "modules": {},
+    "optionalModules": {
+      "reactive": "^2.1.0",
       "universal-dock": "^1.1.1"
     },
-    "optionalModules": {
-      "reactive": "^2.1.0"
-    },
     "capabilities": {},
-    "companion": ">=1.3.1"
+    "companion": ">=1.9.0"
   },
   "web": {
     "root": "web"
@@ -57,11 +56,12 @@
       "Cameras - Observe OBS"
     ],
     "dependencies": [
-      "streamerbot-websocket",
-      "obs-websocket"
+      "streamerbot-websocket"
     ],
     "optionalDependencies": [
-      "reactive"
+      "reactive",
+      "universal-dock",
+      "obs-websocket"
     ],
     "settings": [
       "mainMode",
@@ -298,5 +298,92 @@
       ]
     }
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "settings",
+      "name": "Source mappings",
+      "streamerbot": true,
+      "actions": {
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Configure Mappings"
+        ]
+      }
+    },
+    {
+      "id": "inventory",
+      "name": "OBS inventory actions",
+      "streamerbot": true,
+      "actions": {
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Refresh"
+        ]
+      }
+    },
+    {
+      "id": "controls",
+      "name": "Ordinary OBS camera actions",
+      "streamerbot": true,
+      "actions": {
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Configure",
+          "Cameras - Reapply"
+        ]
+      }
+    },
+    {
+      "id": "reactive-input",
+      "name": "Optional Reactive guest input",
+      "streamerbot": true,
+      "modules": {
+        "reactive": "^2.2.0"
+      },
+      "actions": {
+        "reactive": [
+          "Reactive Guests - Engine"
+        ],
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Assign Reactive",
+          "Cameras - Sync Reactive"
+        ]
+      }
+    },
+    {
+      "id": "operation-initialize",
+      "name": "Initialize",
+      "streamerbot": true,
+      "actions": {
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Initialize"
+        ]
+      }
+    },
+    {
+      "id": "operation-health",
+      "name": "Health",
+      "streamerbot": true,
+      "actions": {
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Health"
+        ]
+      }
+    },
+    {
+      "id": "operation-observe-obs",
+      "name": "Observe OBS",
+      "streamerbot": true,
+      "actions": {
+        "cameras": [
+          "Cameras - Engine",
+          "Cameras - Observe OBS"
+        ]
+      }
+    }
+  ]
 }

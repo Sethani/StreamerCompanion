@@ -11,3 +11,7 @@ Configuration and fetched artwork live under `module-data/pokemon-encounters`. U
 Synthetic service/package/browser checks cover parsing, sender rejection, disabled state, cached metadata/artwork, settings, encounters, throws/clear, package updates and import metadata. They do not establish real Streamer.bot import/compiler acceptance, Twitch delivery, PCG behavior, OBS animation performance. Those remain explicit cutover checks.
 
 Version 1.7.2. Shows genuine Pokemon Community Game encounters using the existing green-bordered card, artwork/type symbols, countdown and animated viewer ball throws. The service is independent of the personal monolith. First-party code is MIT, author Sethani.
+
+## Optional native inputs in 1.9
+
+Companion>=1.10 scopes Chat and Initialize independently. Both retained native actions move to optionalActions; requiredActions is empty because the service/settings/cache/direct renderer/Phone owner do not require the native bridge. Generated exports retain both original IDs/triggers/code; no additional native import is needed when current actions are installed. Input needs current enabled Chat plus owned service; Initialize is only aggregate routing setup. Artwork remote availability remains request-time and cached variants remain unchanged. No new Phone cards or declaration revisions.

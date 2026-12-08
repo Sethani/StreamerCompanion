@@ -2,7 +2,7 @@
   "meta": {
     "name": "Walk Ons",
     "author": "Sethani",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "description": "First-chat viewer entrances with private Companion audio, weighted pools, and optional video.",
     "autoRunAction": null,
     "minimumVersion": null
@@ -645,6 +645,191 @@
             "actionId": "3999caa3-0625-419f-be94-eaa3fcee8cb9",
             "runImmedately": true,
             "id": "507f197f-88b8-4ccc-91b2-04d0d949a50e",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "309a2214-6a62-4ee7-8e67-7e22766b2172",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Walk Ons - Upsert Rule",
+        "group": "Walk Ons",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "walkOnsMode",
+            "value": "upsert rule",
+            "autoType": false,
+            "id": "a8b92ace-d7d4-4104-9ace-687584f2d765",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "1c5845b8-8d8f-4925-9574-8ded37c47a57",
+            "runImmedately": true,
+            "id": "55af0303-c6d0-47a4-9840-bd95baf78812",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "4d27100c-386c-4796-93e4-e77ac07854f6",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Walk Ons - Delete Rule",
+        "group": "Walk Ons",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "walkOnsMode",
+            "value": "delete rule",
+            "autoType": false,
+            "id": "d579d038-7bb4-4f86-96b4-88292c278af2",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "1c5845b8-8d8f-4925-9574-8ded37c47a57",
+            "runImmedately": true,
+            "id": "61b36ae8-ddc6-4060-b045-53d5af9a3744",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "25020e58-43f5-43f6-b383-7a2c0924fb27",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Walk Ons - Test Rule",
+        "group": "Walk Ons",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "walkOnsMode",
+            "value": "test rule",
+            "autoType": false,
+            "id": "7452f4ec-7d4a-4dd5-b8bb-beac52bc3a95",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "1c5845b8-8d8f-4925-9574-8ded37c47a57",
+            "runImmedately": true,
+            "id": "7a051304-b3fa-41d4-9838-062ecbf28bb1",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "227b40d1-0179-4cf9-89b0-d8e3b253a84f",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Walk Ons - Reset Rules",
+        "group": "Walk Ons",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "walkOnsMode",
+            "value": "reset rules",
+            "autoType": false,
+            "id": "c55a8282-c437-41f7-9278-0b8c001abd46",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "1c5845b8-8d8f-4925-9574-8ded37c47a57",
+            "runImmedately": true,
+            "id": "8c465c20-ab7d-4d1c-ab68-584cc82b9e01",
+            "weight": 0,
+            "type": 4,
+            "parentId": null,
+            "enabled": true,
+            "index": 1
+          }
+        ],
+        "collapsedGroups": []
+      },
+      {
+        "id": "1f2e912b-ac3e-48e0-ba03-06953e79225b",
+        "queue": null,
+        "enabled": true,
+        "excludeFromHistory": false,
+        "excludeFromPending": false,
+        "name": "Walk Ons - Check Rules",
+        "group": "Walk Ons",
+        "alwaysRun": false,
+        "randomAction": false,
+        "concurrent": false,
+        "triggers": [],
+        "subActions": [
+          {
+            "variableName": "walkOnsMode",
+            "value": "check rules",
+            "autoType": false,
+            "id": "beb96bc7-b0cf-481c-aae8-2eb16b366ecb",
+            "weight": 0,
+            "type": 123,
+            "parentId": null,
+            "enabled": true,
+            "index": 0
+          },
+          {
+            "actionId": "1c5845b8-8d8f-4925-9574-8ded37c47a57",
+            "runImmedately": true,
+            "id": "30adb9b4-162e-41dc-bc45-ad0be271a681",
             "weight": 0,
             "type": 4,
             "parentId": null,

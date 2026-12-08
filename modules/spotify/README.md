@@ -1,11 +1,22 @@
 # Spotify Music
 
+Companion 1.8.0 or newer shows playback/account settings, manual playback, scene automation, chat commands, now-playing announcements and Countdown integration separately. Streamer.bot and its Spotify actions are optional for the service and manual playback; import them only for the native features you use. Spotify authorization and a usable playback device remain necessary for real playback. Missing chat/scene imports do not block account settings or playback controls. Existing native action definitions and Phone Deck controls are unchanged by this packaging update.
+
+
+## Outgoing chat
+
+Requires Companion **1.8.0 or newer** for delivery settings. Basic Twitch messages and threaded replies work through module-owned Streamer.bot actions without Chat Routing or Live Chatbox. Open **Chat delivery** from this module’s links in Companion Installed (or **Outgoing chat settings** in its controls where available). Load settings, choose **Basic Twitch messages** or **Chat Routing**, then Save. Status and saving send no chat.
+
+On first use, a complete existing Chat Routing import is kept; otherwise Basic is selected. That initial choice is saved before sending, so installing/removing Routing later does not silently change it. Explicit Routing with missing or partial imports reports unavailable. Unknown/rejected sends and failed acknowledgements never trigger another delivery path. Basic uses Streamer.bot’s bot account with broadcaster fallback; Routing retains its existing native account/reply preferences. This only concerns outgoing text: commands/triggers, permissions and cooldowns remain in Streamer.bot.
+
+This version adds module-owned send/basic actions and updates callers. Back up and import the current actions before using the new behavior; installation alone does not update native code. Existing counts, rounds, winners, reminders, timers, Wheel profiles and Phone Deck cards are preserved. No automatic messages or configuration tests are sent on import.
+
 Control Spotify playback and optional scene/countdown music automation. Viewer commands and now-playing announcements use [Bot Chat Routing](../chat-routing/README.md); the playback service does not send chat directly.
 
 ## Connect your account and device
 
-1. Use Companion 1.3.1 or newer, Streamer.bot's local WebSocket server and a Spotify application/account with playback-control access. Spotify's [playback API](https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback) requires Premium for start/resume operations.
-2. Install Spotify Music from **Catalogue**. Expand its **Installed** row and choose **Import into Streamer.bot…** for the four supplied actions if missing. Install/import Bot Chat Routing for viewer-facing replies. Existing current imports need no reimport for this guide patch.
+1. Use Companion 1.8.0 or newer, Streamer.bot's local WebSocket server and a Spotify application/account with playback-control access. Spotify's [playback API](https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback) requires Premium for start/resume operations.
+2. Install Spotify Music from **Catalogue**. Expand its **Installed** row and choose **Import into Streamer.bot…** for the five supplied actions if missing. Basic viewer-facing replies are included; Chat Routing is optional. For the startup fix in 2.0.8, reimport the scene bridge to add OBS connection/startup triggers.
 3. **Start** Spotify Music and open **Settings** or **Open controls**, also under Media in [Universal Dock](../universal-dock/README.md). Its local service uses port **3127**.
 4. Enter the application's **Client ID** and **Client secret**. Register the exact displayed **Callback URL** in the Spotify application's redirect URIs. Spotify allows HTTP for explicit loopback IPs, but not localhost redirects; see its [redirect URI requirements](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri).
 5. Press **Save Spotify settings**, then **Authorize Spotify** and complete the browser authorization. A blank Client secret field keeps the saved secret.
@@ -17,6 +28,8 @@ Authorization and device availability are separate checks. **Read current song**
 ## Scene-owned music
 
 Under **Scene automation**, enable scene-owned music and **Add scene**. Configure its OBS scene, playlist/volumes/fade and On leaving behavior, then Save Spotify settings. **Autoplay on entering** starts enabled for existing bindings. Turn it off for Starting Soon if you do not want selecting that scene to start music. Guided Stream Launch/countdown playback remains independent.
+
+The initial program scene is also checked when OBS connects, when Streamer.bot starts, and once Spotify Music starts listening. Repeated notifications for the same scene do not restart playback or undo a manual pause; leave and re-enter the scene to request a new scene session. This follows the same saved autoplay choice and does not start a countdown or a broadcast.
 
 A configured scene starts music only if it is not already playing. On leaving, Pause if started here pauses only a session this automation started; Keep playing leaves it alone. Already playing music is preserved on entry.
 

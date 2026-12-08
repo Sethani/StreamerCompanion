@@ -2,9 +2,15 @@
 
 Optionally add locally generated wording to raid and shoutout messages through Ollama. Existing deterministic fallback text remains available when AI is off or fails. This service never sends chat, performs an official shoutout or plays a clip; callers must explicitly use its result.
 
+Requires Companion **1.8.0 or newer**. Open settings directly from Companion; Universal Dock and Phone Deck are optional ways to access controls. Existing settings and native actions are preserved; this update needs no native reimport when the current actions are already installed.
+
+## Independent features
+
+Companion reports settings and fallback text separately from AI generation. Generation is verified only when AI is enabled, a model is selected, and the most recent backend/model observation is positive. Unknown status, a missing model or an offline backend leaves settings and fallback available. Readiness is an observation, not a guarantee of inference success; each request retains its bounded deterministic fallback. Reading health never checks, warms or generates on Ollama.
+
 ## Set up
 
-1. Install and run Ollama separately and install the model you want there. This module never starts Ollama or downloads a model.
+1. For AI-generated wording, install and run Ollama separately and install the model you want there. Settings and deterministic fallback text work without it. This module never starts Ollama or downloads a model.
 2. Install Local AI from **Catalogue**. Expand its **Installed** row, **Start** its service and open **Settings** or **Open controls**. It appears under System in [Universal Dock](../universal-dock/README.md).
 3. Enter **Ollama address**, normally `http://127.0.0.1:11434`, and your **Installed model** name. Choose **Save**, then **Check connection** to read the saved address's model list. Select an installed model if needed and Save again.
 4. Check **Enable AI flavour** and Save when ready. Fresh installs are disabled with no model. A missing saved model stays selected instead of being silently replaced.

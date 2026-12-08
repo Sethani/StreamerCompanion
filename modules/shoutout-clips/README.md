@@ -1,15 +1,17 @@
 # Shoutout Clips
 
+Universal Dock, Universal Overlay and Overlay Visibility are optional. Requires Companion **1.9.0 or newer** and the updated native actions, including **Shoutout Clips - Renderer**. Package installation alone does not update Streamer.bot.
+
 Play a Twitch clip you select in the shared stream overlay. This module is the clip player: channel clip lookup, chat messages, official Twitch shoutouts and optional AI wording belong to separate caller automation.
 
 The2.2.0 candidate adds correlated, deduplicated acceptance for [Self Clip Shoutouts](../self-clips/README.md). Import its updated native actions when adopting that integration; the older player does not implement its acceptance protocol. Existing manual callers, action IDs and saved layout/mute/duration settings are preserved.
 
 ## Set up the player
 
-1. Connect Companion to Streamer.bot's local WebSocket server. Install Shoutout Clips from **Catalogue**, expand its **Installed** row and choose **Import into Streamer.bot…** to import the six supplied actions. Back up Streamer.bot before replacing imports. Version 2.2.1 requires an updated native import and initialization for fractional clip timing and Self Clip Shoutouts support.
+1. Connect Companion to Streamer.bot's local WebSocket server. Install Shoutout Clips from **Catalogue**, expand its **Installed** row and choose **Import into Streamer.bot…** to import the seven supplied actions, including Renderer. Back up Streamer.bot before replacing imports. Version 2.2.1 requires an updated native import and initialization for fractional clip timing and Self Clip Shoutouts support.
 2. Choose **Open controls**, or select Shoutout Clips under Media in [Universal Dock](../universal-dock/README.md). No separate service is needed.
 3. Under **Clip player**, choose Player, Maximum duration (seconds) and Muted. Configure Position and size and Title bar as desired, then **Save settings**. Reset buttons change the draft; save to apply those defaults.
-4. Use the existing [Universal Overlay](../universal-overlay/README.md) source. In [Overlay Visibility](../source-modules/README.md), allow Shoutout Clips in the intended scenes. The internal routing ID stays shoutoutclip; do not add a duplicate clip source.
+4. Use **Direct clip display** from Companion as an OBS Browser Source, or optionally use the existing [Universal Overlay](../universal-overlay/README.md) source. In [Overlay Visibility](../source-modules/README.md), allow Shoutout Clips in the intended scenes. The internal routing ID stays shoutoutclip; do not add a duplicate clip source.
 
 ## Play intentionally
 
@@ -44,3 +46,13 @@ The retained mature-content-compatible mode uses the existing MustachedManiac ho
 First-party source: Sethani, MIT. No external player code or media assets are included. Removing this module does not delete Streamer.bot state, private adapters or session lists.
 
 Timing fix in 2.2.1: numeric or invariant-decimal fractional milliseconds are rounded up within the saved duration limit, rather than falling back to that limit. Import the updated native actions and initialize while idle.
+
+## Exclusive rendering and recovery
+
+Open the intended display before sending Play. Each new request is claimed by one acknowledged renderer; an action RPC reply alone is not permission to play. Multiple updated views cannot consume the same request. The first successful claim wins, so keep one intended display route active for predictable placement.
+
+Opening, reloading, re-entering a scene or reconnecting a source does not replay its existing request. A claim not acknowledged within five seconds remains silent; late responses do not start it and no alternative renderer takes over. Stop/Back, inspect the intended source, then issue a fresh request. Renderer completion is scoped to its exact request and owner; old or losing views cannot stop a newer request.
+
+During eventual adoption, be off-stream, stop media/BRB and close every old direct/aggregate/preview view before replacing native actions and reopening updated sources. An already loaded old script does not implement this protocol. Preserve the existing Widgets ownership handoff; do not clear ownership records on a timeout. Current requests are not migrated into new playback automatically.
+
+Clip provider/mute changes apply on the next fresh request; saving settings does not reload the playing clip. Presentation changes that do not reload media remain available. Native acceptance still does not prove audible output or successful external embed playback.

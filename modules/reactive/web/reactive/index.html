@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./styles.css?v=2">
 </head>
 <body>
-  <main class="container">
+  <main class="container"><p id="camera-availability" role="status"></p>
     <section class="panel">
       <div class="list-header"><span>Lineup appearance</span><button id="reset-appearance" type="button">Reset</button></div>
       <div class="settings-grid"><label>Avatar size (px)<input id="avatar-size" type="number" min="40" max="500"></label><label>Maximum row width (%)<input id="max-width" type="number" min="10" max="100"></label><label>Bottom offset (px)<input id="bottom-offset" type="number" min="0" max="400"></label><label>Gap (px)<input id="gap" type="number" min="0" max="80"></label></div>
@@ -46,7 +46,7 @@
     <p id="feedback" class="feedback" aria-live="polite"></p>
   </main>
 
-  <script src="../../universal-dock/shared/streamerbot-transport.js"></script>
+  <script src="/api/public/runtime/v1/streamerbot-transport.js"></script>
   <script src="./app.js?v=2"></script>
 </body>
 </html>

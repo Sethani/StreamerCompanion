@@ -23,17 +23,19 @@ const element = (tag, text, className) => { const node = document.createElement(
     const current = next.rooms.find((room) => room.id === next.config.roomId);
     if (current && !next.error && !next.notice) $("room-status").textContent = `${current.online ? "Online" : "Offline"}${current.stale ? " · Stale room data" : ""}`;
     const options = [element("option", "Choose a room"), ...next.rooms.map((room) => { const option = element("option", `${room.label} · ${room.online ? "Online" : "Offline"}`); option.value = room.id; return option; })]; options[0].value = "";
+    if(next.config.roomId&&!current){const saved=element("option",next.config.roomId+" · saved room (unavailable)");saved.value=next.config.roomId;options.push(saved);}
     $("room").replaceChildren(...options); $("room").value = next.config.roomId;
     $("key-status").textContent = next.hasToken ? "An API key is saved privately." : "No API key saved. Reading local rooms does not require one.";
-    for (const name of ["refresh-room", "wake", "recalculate"]) $(name).disabled = busy || !current || !next.hasToken || (name === "wake" && !current.capabilities.remoteWake) || (name === "recalculate" && !current.capabilities.logicAnalysis);
+    for (const name of ["refresh-room", "wake", "recalculate"]) $(name).disabled = busy || !next.connected || !current || !next.hasToken || (name === "wake" && !current.capabilities.remoteWake) || (name === "recalculate" && !current.capabilities.logicAnalysis);
     $("components").replaceChildren(...Object.entries(next.components).map(([name, value]) => element("span", name + ": " + value.state + (value.stale ? " · stale" : ""), "component")));
     const generation = selectedProfile().generationId || "";
     if (renderedRoom !== next.config.roomId || renderedGeneration !== generation) dirty = false;
     if (!dirty) {
       const profile = selectedProfile(); $("slots").replaceChildren();
-      for (const slot of next.slots) {
+      const savedSlots=profile.slots.filter(id=>!next.slots.some(slot=>slot.id===id)).map(id=>({id,name:id,game:"Saved slot unavailable",status:"unavailable",logicState:"unavailable",lock:"unknown"}));
+      for (const slot of [...next.slots,...savedSlots]) {
         const label = element("div", undefined, "slot"), checkbox = element("input"); checkbox.type = "checkbox"; checkbox.dataset.slot = slot.id; checkbox.checked = profile.slots.includes(slot.id);
-        const text = element("span"); text.append(element("strong", slot.name), element("small", slot.game), element("small", `${slot.checksDone}/${slot.checksTotal} · ${slot.status || "Unknown"} · Logic: ${slot.logicState} · ${slot.lock}`));
+        const text = element("span"); text.append(element("strong", slot.name), element("small", slot.game), element("small", `${slot.checksDone??"—"}/${slot.checksTotal??"—"} · ${slot.status || "Unknown"} · Logic: ${slot.logicState} · ${slot.lock}`));
         checkbox.setAttribute("aria-label", "Include " + slot.name + " · " + slot.game);
         checkbox.onchange = () => { mark(); count(); }; label.append(checkbox, text);
         const choices = element("div", undefined, "slot-options");

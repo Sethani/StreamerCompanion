@@ -68,11 +68,20 @@ class CompanionHost {
     else this.services.systemCapabilities.delete("streamerbot-websocket");
     for (const capability of this.staticCapabilities || []) this.services.systemCapabilities.delete(capability);
     const actions = [...new Set(state.modules.flatMap((item) => item.requiredActions.filter((name) => !item.missingActions.includes(name))))];
+    const actionStatus = new Map(state.modules.flatMap(item => (item.actionStatus || []).map(action => [action.name, action.enabled])));
     const result = moduleStates(this.registry.manifests(), this.version, this.services.systemCapabilities, actions, state.streamerBot.connected);
     this.staticCapabilities = [...result.capabilities].filter((value) => !this.services.systemCapabilities.has(value));
     for (const capability of this.staticCapabilities) this.services.systemCapabilities.add(capability);
     this.services.activeProviders = new Set([...result.states].filter(([, value]) => value.state === "ready").map(([id]) => id));
     this.services.moduleStates = result.states;
+    const manifests = new Map(this.registry.manifests().map(item => [item.manifest.id, item.manifest]));
+    // Probe only owned children; a stopped registration must not inspect another install.
+    if (!this.featureProbeAt || Date.now() - this.featureProbeAt > 2000) {
+      this.featureProbeAt = Date.now();
+      this.featureServices = new Map(await Promise.all([...this.services.services].filter(([id, service]) => service.process && manifests.get(id)?.features?.some(feature => feature.service)).map(async ([id, service]) => [id, await service.state()])));
+    }
+    const services = new Map([...this.featureServices || []].filter(([id, state]) => this.services.get(id)?.process?.pid === state.pid));
+    this.featureAvailability = new Map([...manifests].map(([id, manifest]) => [id, require('./feature-availability').featureAvailability(manifest, { manifests, states: result.states, connected: state.streamerBot.connected, actions, actionStatus, services })]));
     return { ...result, registry: state };
   }
 
@@ -82,7 +91,7 @@ class CompanionHost {
     const installedItems = this.registry.manifests();
     const manifests = new Map(installedItems.map((item) => [item.manifest.id, item.manifest]));
     const context = { installed: installedItems, catalog: this.catalog.catalog?.modules || [], states: status.states, version: this.version, capabilities: status.capabilities };
-    return { ...status.registry, modules: status.registry.modules.map((item) => ({ ...item, ...status.states.get(item.id), category: manifests.get(item.id)?.ui?.category || 'Other', dependencies: manifests.get(item.id)?.dependencies || {}, integrationDetails: describe(manifests.get(item.id), context), ui: ui.get(item.id) || null, hasMedia: ["video", "audio"].includes(manifests.get(item.id)?.media?.kind), mediaKind: manifests.get(item.id)?.media?.kind || "" })) };
+    return { ...status.registry, modules: status.registry.modules.map((item) => ({ ...item, ...status.states.get(item.id), features: this.featureAvailability?.get(item.id) || [], category: manifests.get(item.id)?.ui?.category || 'Other', dependencies: manifests.get(item.id)?.dependencies || {}, integrationDetails: describe(manifests.get(item.id), context), ui: ui.get(item.id) || null, hasMedia: ["video", "audio"].includes(manifests.get(item.id)?.media?.kind), mediaKind: manifests.get(item.id)?.media?.kind || "" })) };
   }
 
   async listServices() {
@@ -133,7 +142,9 @@ class CompanionHost {
       const manifest = item.manifest;
       const service = manifest.service || {};
       const base = manifest.web ? this.webAssets.base(manifest.id) : service.port ? "http://127.0.0.1:" + service.port : "";
-      const registration = { ownership: "system", overlays: [], actions: [], dependencies: [], optionalDependencies: [], settings: [], tests: [], ...manifest.ui, packageId: manifest.id, id: manifest.ui.id || manifest.id, name: manifest.ui.name || manifest.name, author: manifest.author || manifest.ui.author || "", description: manifest.description, version: manifest.version, state: states?.get(manifest.id)?.state || "ready", problem: states?.get(manifest.id)?.problem || "", nodeUrl: manifest.ui.dockPage && base ? base + manifest.ui.dockPage : manifest.ui.nodeUrl || "", extensionOverlayUrl: manifest.web?.overlayPage ? browserModules ? base + manifest.web.overlayPage : "" : service.overlayPath && base ? base + service.overlayPath : "", links: (manifest.ui.links || []).map((link) => ({ name: link.name, url: base + link.path })) };
+      const registration = { features: this.featureAvailability?.get(manifest.id) || [], ownership: "system", overlays: [], actions: [], dependencies: [], optionalDependencies: [], settings: [], tests: [], ...manifest.ui, packageId: manifest.id, id: manifest.ui.id || manifest.id, name: manifest.ui.name || manifest.name, author: manifest.author || manifest.ui.author || "", description: manifest.description, version: manifest.version, state: states?.get(manifest.id)?.state || "ready", problem: states?.get(manifest.id)?.problem || "", nodeUrl: manifest.ui.dockPage && base ? base + manifest.ui.dockPage : manifest.ui.nodeUrl || "", extensionOverlayUrl: manifest.web?.overlayPage ? browserModules ? base + manifest.web.overlayPage : "" : service.overlayPath && base ? base + service.overlayPath : "", links: (manifest.ui.links || []).map((link) => ({ name: link.name, url: base + link.path })) };
+      registration.actionReadiness = require("./feature-availability").actionReadiness(manifest, this.featureAvailability?.get(manifest.id) || []);
+      if (manifest.streamerbot.chatDelivery && manifest.ui.chatDelivery) registration.links.push({ name: "Chat delivery", url: "http://127.0.0.1:" + this.controlApi.port + "/api/public/runtime/v1/chat-delivery.html?module=" + encodeURIComponent(manifest.id) });
       if (!browserModules && manifest.ui.packagedOverlay) registration.extensionOverlayUrl = "";
       return registration;
     });

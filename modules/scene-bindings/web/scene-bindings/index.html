@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="container">
+  <main class="container"><p id="feature-availability" role="status"></p>
     <section class="panel status-panel">
       <div><span>OBS</span><strong id="obs-status">checking</strong></div>
       <div><span>Current scene</span><strong id="current-scene">--</strong></div>
@@ -32,7 +32,7 @@
 
     <p id="feedback" class="feedback" aria-live="polite"></p>
   </main>
-  <script src="../../universal-dock/shared/streamerbot-transport.js"></script>
+  <script src="/api/public/runtime/v1/streamerbot-transport.js"></script>
   <script src="./app.js?v=20261026-5"></script>
 </body>
 </html>

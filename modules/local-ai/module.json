@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "local-ai",
   "name": "Local AI",
-  "version": "1.0.2",
+  "version": "1.2.0",
   "description": "Optional local Ollama flavour for raid and shoutout messages, preserving deterministic fallback text.",
   "author": "Sethani",
   "license": "MIT",
@@ -11,14 +11,14 @@
     "requiredActions": []
   },
   "dependencies": {
-    "modules": {
+    "modules": {},
+    "optionalModules": {
       "universal-dock": "^1.0.0"
     },
-    "optionalModules": {},
     "capabilities": {
       "embedded-node": "required"
     },
-    "companion": ">=1.3.1"
+    "companion": ">=1.8.0"
   },
   "service": {
     "apiVersion": 1,
@@ -79,10 +79,36 @@
     "externalSetup": [
       {
         "id": "ollama",
-        "name": "Ollama and an installed model",
-        "required": true
+        "name": "Ollama and an installed model (AI generation only)",
+        "required": false
       }
+    ],
+    "optionalDependencies": [
+      "universal-dock"
     ]
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "settings",
+      "name": "Local AI settings",
+      "service": true
+    },
+    {
+      "id": "fallback",
+      "name": "Deterministic fallback text",
+      "service": true
+    },
+    {
+      "id": "generation",
+      "name": "Verified local AI backend and model",
+      "service": true,
+      "health": [
+        "enabled",
+        "configured",
+        "backendAvailable",
+        "modelAvailable"
+      ]
+    }
+  ]
 }

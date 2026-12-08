@@ -96,6 +96,7 @@ function buildModules(ids, options = {}) {
         Object.values(value).forEach(compile);
       };
       compile(exported);
+      require("./module-chat-delivery").augment(exported, manifest);
       exported.meta.author = manifest.author;
       exported.meta.version = manifest.version;
       const bytes = Buffer.concat([Buffer.from("SBAE"), zlib.gzipSync(Buffer.from(JSON.stringify(exported)))]);

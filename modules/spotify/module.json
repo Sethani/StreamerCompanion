@@ -2,17 +2,37 @@
   "schemaVersion": 2,
   "id": "spotify",
   "name": "Spotify Music",
-  "version": "2.0.7",
+  "version": "2.3.0",
   "description": "Spotify playback, countdown fading, scene-owned music, and viewer song information.",
   "documentation": "README.md",
   "streamerbot": {
-    "requiredActions": [
+    "requiredActions": [],
+    "importFile": "streamerbot/spotify.sb",
+    "chatDelivery": {
+      "senderAction": "Spotify - Send Chat",
+      "senderId": "311b3106-aefc-46ef-970c-96acf8bfbbac",
+      "basicAction": "Spotify - Basic Chat",
+      "basicId": "4a1ae626-b9fe-48e6-a03e-a79a8ad7df97",
+      "routingAction": "Chat - All Platforms",
+      "group": "Spotify",
+      "feature": "spotifyChatDelivery",
+      "policyKey": "portable.chatDelivery.spotify.policy",
+      "stateKey": "portable.chatDelivery.spotify.state",
+      "routingRequirements": [
+        "Chat - All Platforms",
+        "Chat - Twitch",
+        "Chat - Engine",
+        "Chat - Twitch Send"
+      ],
+      "messageAlias": "spotifyChatMessage"
+    },
+    "optionalActions": [
       "Spotify - Scene Changed",
       "Spotify - Current Song",
       "Spotify - Current Playlist",
-      "Spotify - Send Chat"
-    ],
-    "importFile": "streamerbot/spotify.sb"
+      "Spotify - Send Chat",
+      "Spotify - Basic Chat"
+    ]
   },
   "service": {
     "apiVersion": 1,
@@ -45,10 +65,7 @@
       "Spotify - Current Playlist",
       "Spotify - Send Chat"
     ],
-    "dependencies": [
-      "streaming-companion",
-      "streamerbot-websocket"
-    ],
+    "dependencies": [],
     "optionalDependencies": [
       "spotify-account",
       "obs-scenes",
@@ -355,18 +372,132 @@
           "fields": []
         }
       ]
+    },
+    "transports": [
+      {
+        "feature": "spotifyChatDelivery",
+        "stateKey": "portable.chatDelivery.spotify.state",
+        "actionPrefix": "Spotify"
+      }
+    ],
+    "chatDelivery": {
+      "feature": "spotifyChatDelivery"
     }
   },
   "author": "Sethani",
   "license": "MIT",
   "dependencies": {
     "modules": {},
-    "optionalModules": {},
+    "optionalModules": {
+      "chat-routing": "^1.0.1",
+      "countdown": "^1.2.0"
+    },
     "capabilities": {
-      "streamerbot-websocket": "required",
+      "streamerbot-websocket": "optional",
       "spotify-account": "optional"
     },
-    "companion": ">=1.3.1"
+    "companion": ">=1.8.0"
   },
-  "developerDocumentation": "DEVELOPMENT.md"
+  "developerDocumentation": "DEVELOPMENT.md",
+  "features": [
+    {
+      "id": "settings",
+      "name": "Account and playback settings",
+      "service": true
+    },
+    {
+      "id": "manual-playback",
+      "name": "Spotify playback controls",
+      "service": true,
+      "health": [
+        "configured"
+      ]
+    },
+    {
+      "id": "scene-automation",
+      "name": "Scene automation bridge",
+      "service": true,
+      "health": [
+        "configured",
+        "sceneAutomationEnabled"
+      ],
+      "streamerbot": true,
+      "actions": {
+        "spotify": [
+          "Spotify - Scene Changed"
+        ]
+      }
+    },
+    {
+      "id": "song-command",
+      "name": "Current song chat command",
+      "service": true,
+      "health": [
+        "configured",
+        "songCommandEnabled"
+      ],
+      "streamerbot": true,
+      "actions": {
+        "spotify": [
+          "Spotify - Current Song",
+          "Spotify - Send Chat",
+          "Spotify - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "playlist-command",
+      "name": "Current playlist chat command",
+      "service": true,
+      "health": [
+        "configured",
+        "playlistCommandEnabled"
+      ],
+      "streamerbot": true,
+      "actions": {
+        "spotify": [
+          "Spotify - Current Playlist",
+          "Spotify - Send Chat",
+          "Spotify - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "now-playing",
+      "name": "Now-playing announcements",
+      "service": true,
+      "health": [
+        "configured",
+        "nowPlayingEnabled"
+      ],
+      "streamerbot": true,
+      "actions": {
+        "spotify": [
+          "Spotify - Send Chat",
+          "Spotify - Basic Chat"
+        ]
+      }
+    },
+    {
+      "id": "countdown-integration",
+      "name": "Countdown fade integration",
+      "service": true,
+      "health": [
+        "configured"
+      ],
+      "modules": {
+        "countdown": "^1.2.0"
+      }
+    },
+    {
+      "id": "chat-settings",
+      "name": "Chat delivery settings",
+      "streamerbot": true,
+      "actions": {
+        "spotify": [
+          "Spotify - Send Chat"
+        ]
+      }
+    }
+  ]
 }
